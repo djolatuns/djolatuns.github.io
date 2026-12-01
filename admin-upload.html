@@ -17,7 +17,7 @@ function uploadWithProgress(file,path,label,accessToken){
  return new Promise((resolve,reject)=>{
   if(!window.tus?.Upload){reject(new Error('Resumable upload library did not load. Check your internet connection and reload the page.'));return}
   const upload=new tus.Upload(file,{
-   endpoint:SUPABASE_URL+'/storage/v1/upload/resumable',
+   endpoint:'https://tiqracqtgggoctyvtuqo.storage.supabase.co/storage/v1/upload/resumable',
    retryDelays:[0,1000,3000,5000,10000,20000],
    chunkSize:6*1024*1024,
    uploadDataDuringCreation:true,
@@ -53,12 +53,17 @@ $('uploadForm').addEventListener('submit',async e=>{
   const {data:sessionData,error:sessionError}=await cloud.auth.getSession();
   if(sessionError||!sessionData?.session)throw new Error('Your admin session has expired. Sign in again, then retry.');
   const accessToken=sessionData.session.access_token;
-  const base=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-  audioPath=base+'.'+ext(audio);
+  const audioResumeKey='olatuns-tus-audio:'+user.id+':'+audio.name+':'+audio.size+':'+audio.lastModified;
+  const coverResumeKey=coverFile?'olatuns-tus-cover:'+user.id+':'+coverFile.name+':'+coverFile.size+':'+coverFile.lastModified:null;
+  const savedAudioPath=localStorage.getItem(audioResumeKey);
+  const base=savedAudioPath?savedAudioPath.replace(/\\.[^.]+$/,'').replace(/-cover$/,''):user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  audioPath=savedAudioPath||base+'.'+ext(audio);
+  localStorage.setItem(audioResumeKey,audioPath);
   await uploadWithProgress(audio,audioPath,'Uploading audio',accessToken);
   audioUploaded=true;
   if(coverFile){
-   coverPath=base+'-cover.'+ext(coverFile);
+   coverPath=(localStorage.getItem(coverResumeKey))||base+'-cover.'+ext(coverFile);
+   localStorage.setItem(coverResumeKey,coverPath);
    await uploadWithProgress(coverFile,coverPath,'Uploading artwork',accessToken);
    coverUploaded=true;
   }
@@ -72,12 +77,16 @@ $('uploadForm').addEventListener('submit',async e=>{
   coverFile=null;
   $('coverPreview').innerHTML='';
   $('audioInfo').textContent='';
+  localStorage.removeItem(audioResumeKey);
+  if(coverResumeKey)localStorage.removeItem(coverResumeKey);
   msg('uploadStatus','✓ Uploaded successfully. Your mixtape is now saved in the library.');
   await loadReleases();
  }catch(err){
   const detail=String(err?.message||err||'Unknown upload error');
   if(audioUploaded&&audioPath)await cloud.storage.from('olatuns-mixtapes').remove([audioPath]);
   if(coverUploaded&&coverPath)await cloud.storage.from('olatuns-mixtapes').remove([coverPath]);
+  if(typeof audioResumeKey!=='undefined')localStorage.removeItem(audioResumeKey);
+  if(typeof coverResumeKey!=='undefined'&&coverResumeKey)localStorage.removeItem(coverResumeKey);
   const lower=detail.toLowerCase();
   if(lower.includes('413')||lower.includes('too large')||lower.includes('exceed')||lower.includes('maximum')||lower.includes('payload')){
    msg('uploadStatus','Upload rejected because this file exceeds the storage bucket/project upload-size limit. Increase the Supabase Storage global file-size limit or use a smaller/compressed audio file. Details: '+detail);
