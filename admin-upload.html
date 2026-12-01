@@ -1,16 +1,108 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080808"><meta name="robots" content="noindex,nofollow"><title>DJ Olatuns · Admin Upload</title><link rel="stylesheet" href="styles.css?v=5"><style>
-.admin-shell{max-width:760px;margin:auto;padding:18px 14px 40px}.admin-hero{border:1px solid #4b391c;border-radius:20px;padding:20px;background:radial-gradient(ellipse at top right,#3b2a16,transparent 65%),#121212}.topline{display:flex;justify-content:space-between;align-items:center}.topline a{color:#d6b257;text-decoration:none}.panel{margin-top:16px;border:1px solid #2b2b2b;background:#141414;border-radius:16px;padding:16px}.release-row{display:flex;gap:12px;align-items:center;border:1px solid #282828;border-radius:14px;padding:12px;margin-top:10px;background:#131313}.release-row img,.cover-placeholder{width:64px;height:64px;object-fit:cover;border-radius:10px}.cover-placeholder{display:grid;place-items:center;background:#352614;color:#d6b257}.details{flex:1;min-width:0}.details h3{margin:0 0 4px;font-size:14px}.details p{font-size:12px;margin:3px 0}.status{color:#d6b257;min-height:22px;font-size:12px}.preview{max-width:130px;max-height:150px;object-fit:cover;border-radius:10px}.cancel-upload{display:none;width:100%;margin-top:8px}.release-row .danger{flex-shrink:0}
+:root{color-scheme:dark}
+body{background:#080808!important;color:#f5f5f5}
+.admin-shell{max-width:980px;margin:auto;padding:18px 14px 54px}
+.admin-hero{padding:18px 2px 22px;border:0;border-bottom:1px solid #29251b;border-radius:0;background:transparent}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.topline a{color:#d9b65b;text-decoration:none;font-size:13px}
+.topline .btn{min-height:38px;padding:8px 14px}
+.eyebrow{color:#d9b65b;letter-spacing:2px;font-size:10px;font-weight:800}
+.admin-hero h1{font-size:clamp(28px,6vw,38px);margin:10px 0 5px}
+.admin-hero p{color:#a8a8a8;margin:0;font-size:14px}
+.upload-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 14px}
+.upload-heading h2{margin:0;font-size:21px}
+.upload-heading span{color:#9a9a9a;font-size:12px}
+.step-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 16px}
+.step{display:flex;align-items:center;gap:8px;color:#aaa;font-size:11px;padding:10px 9px;border:1px solid #292929;border-radius:12px;background:#111}
+.step b{display:grid;place-items:center;flex:0 0 23px;height:23px;border-radius:50%;background:#302714;color:#e2bd62;font-size:11px}
+.step.active{border-color:#705a2c;color:#f5e7c2;background:#19150e}
+.upload-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.75fr);gap:14px;align-items:start}
+.panel{margin:0 0 14px;border:1px solid #292929;background:#111;border-radius:17px;padding:17px}
+.panel h3{font-size:16px;margin:0 0 5px}
+.panel .hint{color:#969696;font-size:12px;margin:0 0 14px;line-height:1.5}
+.field{margin:0 0 16px}
+.field label{display:block;font-size:13px;font-weight:650;margin:0 0 8px;color:#e9e9e9}
+.field input:not([type=file]),.field textarea{width:100%;box-sizing:border-box;background:#080808;color:#fff;border:1px solid #333;border-radius:11px;padding:13px;font:inherit;font-size:14px;outline:none}
+.field input:focus,.field textarea:focus{border-color:#c9a64f}
+.field textarea{resize:vertical;min-height:100px}
+.dropzone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:145px;padding:18px;border:1.5px dashed #5c4a28;border-radius:14px;background:linear-gradient(145deg,#1b170e,#101010);cursor:pointer;transition:.2s}
+.dropzone.dragover{border-color:#e2bd62;background:#28200f}
+.dropzone .upload-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#302714;color:#e2bd62;font-size:22px}
+.dropzone strong{font-size:14px}.dropzone small{font-size:11px;color:#9b9b9b}
+.dropzone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file-chip{display:none;align-items:center;gap:9px;padding:10px;margin-top:10px;border:1px solid #38312a;border-radius:11px;background:#0b0b0b;min-width:0}
+.file-chip.show{display:flex}.file-chip .file-icon{font-size:20px}.file-chip .file-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.file-chip .file-size{font-size:11px;color:#aaa;white-space:nowrap}
+.artwork-drop{min-height:220px}
+.artwork-drop .upload-symbol{width:48px;height:48px}
+.preview{display:block;width:min(100%,220px);aspect-ratio:1;object-fit:cover;border-radius:12px;margin:12px auto 0;border:1px solid #393939}
+.artwork-note{font-size:11px;color:#888;text-align:center;margin-top:9px}
+.release-choice{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #34302a;border-radius:12px;background:#0a0a0a}
+.release-choice input{accent-color:#d8b65b;width:18px;height:18px}
+.release-choice span{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.release-choice small{color:#999;font-size:11px}
+.btn{border:0!important;border-radius:11px!important;background:#d9b65b!important;color:#17120a!important;font-weight:800!important;padding:13px 16px!important}
+.btn.secondary{background:#242424!important;color:#eee!important;border:1px solid #383838!important}
+.btn.danger{background:#281616!important;color:#ffaaaa!important;border:1px solid #603333!important;font-size:11px;padding:9px 11px!important}
+.cancel-upload{display:none;width:100%;margin-top:9px}
+.status{color:#d9b65b;min-height:22px;font-size:12px;line-height:1.5;margin-top:9px}
+.section{margin-top:26px}.section h2{font-size:19px}
+.release-row{display:flex;gap:12px;align-items:center;border:1px solid #292929;border-radius:14px;padding:12px;margin-top:10px;background:#111}
+.release-row img,.cover-placeholder{width:62px;height:62px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.cover-placeholder{display:grid;place-items:center;background:#302714;color:#d9b65b}
+.details{flex:1;min-width:0}.details h3{margin:0 0 4px;font-size:14px}.details p{font-size:11px;margin:3px 0;color:#aaa;overflow-wrap:anywhere}
+#authCard{max-width:480px;margin:28px auto}
+#authCard .field input{width:100%;box-sizing:border-box}
+#authCard .btn{width:100%}
+@media(max-width:650px){.upload-layout{grid-template-columns:1fr}.step{justify-content:center;flex-direction:column;text-align:center;gap:5px;padding:9px 4px}.step b{flex-basis:22px;height:22px}.admin-shell{padding-left:13px;padding-right:13px}.panel{padding:15px}.release-row{gap:9px}.release-row .danger{max-width:82px;white-space:normal;line-height:1.2}}
 </style></head><body><div class="admin-shell"><div class="admin-hero"><div class="topline"><span><a href="./">← Back to app</a> · <a href="admin.html">Booking dashboard ↗</a></span><button class="btn secondary" id="signout" type="button">Sign out</button></div><div class="eyebrow" style="margin-top:18px">OLATUNS · RESTRICTED</div><h1 style="font-size:38px">Mixtape Upload.</h1><p>Upload releases directly into the official mixtape library. Published releases become available to signed-in members.</p></div>
 <div id="authCard" class="panel"><h2>Administrator sign in</h2><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button class="btn" type="submit">Sign in</button></form><div id="authStatus" class="status"></div></div>
-<section id="uploadSection" style="display:none"><form id="uploadForm" class="panel"><h2>New mixtape</h2><div class="field"><label>Title</label><input id="title" required maxlength="100" placeholder="Mixtape title"></div><div class="field"><label>Description</label><textarea id="description" rows="3" maxlength="600" placeholder="Release description"></textarea></div><div class="field"><label>Audio (MP3, AAC, WAV, OGG, WebM · max 100 MB)</label><input id="audio" type="file" required accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm"><div class="small" id="audioInfo"></div></div><div class="field"><label>Artwork (optional · JPG, PNG or WebP · max 5 MB)</label><input id="cover" type="file" accept="image/jpeg,image/png,image/webp"><div id="coverPreview"></div></div><label><input id="publish" type="checkbox" checked> Publish immediately</label><button class="btn" type="submit" style="width:100%;margin-top:14px">Upload mixtape</button><button class="btn secondary cancel-upload" id="cancelUpload" type="button">Cancel upload</button><div class="status" id="uploadStatus" aria-live="polite"></div></form><div class="section"><h2>Library · plays & follows</h2><div id="releaseList">Loading releases…</div></div></section></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script><script>
+<section id="uploadSection" style="display:none">
+<div class="upload-heading"><div><h2>Upload a mixtape</h2><span>Share your latest mix with the Olatuns community</span></div><span>ADMIN STUDIO</span></div>
+<div class="step-strip"><div class="step active"><b>1</b><span>Select audio</span></div><div class="step active"><b>2</b><span>Add details</span></div><div class="step active"><b>3</b><span>Publish</span></div></div>
+<form id="uploadForm">
+<div class="upload-layout">
+<div>
+<div class="panel">
+<h3>1. Choose your audio</h3><p class="hint">Select the finished mixtape from your phone or computer. MP3, AAC, WAV, OGG and WebM are supported.</p>
+<label class="dropzone" for="audio"><span class="upload-symbol">↑</span><strong>Tap to choose audio file</strong><small>or drag and drop it here · Maximum 100 MB</small><input id="audio" type="file" required accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm"></label>
+<div class="file-chip" id="audioChip"><span class="file-icon">♫</span><span class="file-name" id="audioInfo"></span><span class="file-size" id="audioSize"></span></div>
+</div>
+<div class="panel">
+<h3>2. Release information</h3><p class="hint">Give your mixtape a clear title and tell listeners what to expect.</p>
+<div class="field"><label for="title">Mixtape title *</label><input id="title" required maxlength="100" placeholder="Enter your mixtape title"></div>
+<div class="field" style="margin-bottom:0"><label for="description">Description</label><textarea id="description" rows="4" maxlength="600" placeholder="Tell listeners about this mixtape…"></textarea></div>
+</div>
+<div class="panel">
+<h3>3. Release settings</h3><p class="hint">Choose whether listeners can see this release as soon as the upload is complete.</p>
+<label class="release-choice"><input id="publish" type="checkbox" checked><span><strong>Publish immediately</strong><small>Make this mixtape available to signed-in members after upload</small></span></label>
+</div>
+</div>
+<aside>
+<div class="panel">
+<h3>Cover artwork</h3><p class="hint">A strong cover helps listeners recognise your mixtape. Square artwork is recommended.</p>
+<label class="dropzone artwork-drop" for="cover"><span class="upload-symbol">▧</span><strong>Add cover artwork</strong><small>JPG, PNG or WebP · Maximum 5 MB</small><input id="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<div id="coverPreview"></div><div class="artwork-note">Artwork is optional, but recommended</div>
+</div>
+<div class="panel">
+<h3>Ready to release?</h3><p class="hint">Check your title, audio and artwork before publishing. You can cancel an upload while it is in progress.</p>
+<button class="btn" type="submit" style="width:100%">Upload mixtape</button>
+<button class="btn secondary cancel-upload" id="cancelUpload" type="button">Cancel upload</button>
+<div class="status" id="uploadStatus" aria-live="polite"></div>
+</div>
+</aside>
+</div>
+</form>
+<div class="section"><h2>Your mixtape library</h2><p class="hint">Manage published releases and drafts, including deleting releases you no longer need.</p><div id="releaseList">Loading releases…</div></div>
+</section></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script><script>
 const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co',SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,isAdmin=false,coverFile=null,activeTusUpload=null,activeTusReject=null,cancelUploadRequested=false;const $=id=>document.getElementById(id);function msg(id,s){$(id).textContent=s||''}function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function checkSession(session){user=session?.user||null;if(!user){isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';return}const {data,error}=await cloud.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();isAdmin=!!data&&!error;if(!isAdmin){msg('authStatus','This account is not authorised for administration.');await cloud.auth.signOut();return}$('authCard').style.display='none';$('uploadSection').style.display='block';await loadReleases()}
 cloud.auth.onAuthStateChange((event,session)=>{checkSession(session)});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('authStatus','Signing in…');const {error}=await cloud.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('authStatus',error.message)});
 $('signout').addEventListener('click',async()=>{await cloud.auth.signOut();location.href='./'});
-$('audio').addEventListener('change',e=>{const f=e.target.files?.[0];$('audioInfo').textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':''});
+$('audio').addEventListener('change',e=>{const f=e.target.files?.[0];$('audioInfo').textContent=f?f.name:'';$('audioSize').textContent=f?(f.size/1024/1024).toFixed(1)+' MB':'';$('audioChip').classList.toggle('show',!!f)});
+function wireDropzone(inputId){const input=$(inputId),zone=input.closest('.dropzone');['dragenter','dragover'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove('dragover')}));zone.addEventListener('drop',e=>{const file=e.dataTransfer.files?.[0];if(!file)return;try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}})}
+wireDropzone('audio');wireDropzone('cover');
 $('cover').addEventListener('change',e=>{coverFile=e.target.files?.[0]||null;$('coverPreview').innerHTML='';if(!coverFile)return;if(!['image/jpeg','image/png','image/webp'].includes(coverFile.type)||coverFile.size>5*1024*1024){coverFile=null;e.target.value='';$('coverPreview').textContent='Choose JPG, PNG or WebP artwork under 5 MB.';return}const img=document.createElement('img');img.className='preview';img.alt='Cover preview';img.src=URL.createObjectURL(coverFile);$('coverPreview').appendChild(img)});
 function ext(file){return ({'audio/mpeg':'mp3','audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-wav':'wav','audio/webm':'webm','image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type]}
 function uploadWithProgress(file,path,label,accessToken){
