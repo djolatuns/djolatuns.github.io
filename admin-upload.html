@@ -65,6 +65,7 @@ $('uploadForm').addEventListener('submit',async e=>{
   const {data:sessionData,error:sessionError}=await cloud.auth.getSession();
   if(sessionError||!sessionData?.session)throw new Error('Your admin session has expired. Sign in again, then retry.');
   const accessToken=sessionData.session.access_token;
+  if(cancelUploadRequested)throw new Error('UPLOAD_CANCELLED');
   audioResumeKey='olatuns-tus-audio:'+user.id+':'+audio.name+':'+audio.size+':'+audio.lastModified;
   coverResumeKey=coverFile?'olatuns-tus-cover:'+user.id+':'+coverFile.name+':'+coverFile.size+':'+coverFile.lastModified:null;
   const savedAudioPath=localStorage.getItem(audioResumeKey);
