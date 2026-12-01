@@ -96,9 +96,35 @@ body{background:#080808!important;color:#f5f5f5}
 </section></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script><script>
 const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co',SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,isAdmin=false,coverFile=null,activeTusUpload=null,activeTusReject=null,cancelUploadRequested=false;const $=id=>document.getElementById(id);function msg(id,s){$(id).textContent=s||''}function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function checkSession(session){user=session?.user||null;if(!user){isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';return}const {data,error}=await cloud.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();isAdmin=!!data&&!error;if(!isAdmin){msg('authStatus','This account is not authorised for administration.');await cloud.auth.signOut();return}$('authCard').style.display='none';$('uploadSection').style.display='block';await loadReleases()}
-cloud.auth.onAuthStateChange((event,session)=>{checkSession(session)});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('authStatus','Signing in…');const {error}=await cloud.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('authStatus',error.message)});
+let authCheckInProgress=false;
+async function checkSession(session){
+ user=session?.user||null;
+ if(!user){isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';return}
+ if(authCheckInProgress)return;
+ authCheckInProgress=true;
+ msg('authStatus','Checking administrator access…');
+ try{
+  const {data,error}=await cloud.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+  if(error){isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';msg('authStatus','You signed in, but administrator access could not be checked: '+error.message+' Please check the admin_users table and its access policies.');return}
+  isAdmin=!!data;
+  if(!isAdmin){$('authCard').style.display='block';$('uploadSection').style.display='none';msg('authStatus','This account signed in successfully, but it is not listed as an authorised administrator.');await cloud.auth.signOut();return}
+  $('authCard').style.display='none';$('uploadSection').style.display='block';msg('authStatus','');await loadReleases();
+ }catch(err){isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';msg('authStatus','Administrator check failed: '+(err?.message||err))}
+ finally{authCheckInProgress=false}
+}
+// Keep Supabase auth callbacks synchronous; run database checks after the callback returns.
+cloud.auth.onAuthStateChange((event,session)=>{Promise.resolve().then(()=>checkSession(session))});
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const submit=e.target.querySelector('button[type="submit"]');
+ submit.disabled=true;msg('authStatus','Signing in…');
+ try{
+  const {data,error}=await cloud.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){msg('authStatus','Sign-in failed: '+error.message);return}
+  await checkSession(data.session);
+ }catch(err){msg('authStatus','Sign-in error: '+(err?.message||err))}
+ finally{submit.disabled=false}
+});
 $('signout').addEventListener('click',async()=>{await cloud.auth.signOut();location.href='./'});
 $('audio').addEventListener('change',e=>{const f=e.target.files?.[0];$('audioInfo').textContent=f?f.name:'';$('audioSize').textContent=f?(f.size/1024/1024).toFixed(1)+' MB':'';$('audioChip').classList.toggle('show',!!f)});
 function wireDropzone(inputId){const input=$(inputId),zone=input.closest('.dropzone');['dragenter','dragover'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove('dragover')}));zone.addEventListener('drop',e=>{const file=e.dataTransfer.files?.[0];if(!file)return;try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}})}
