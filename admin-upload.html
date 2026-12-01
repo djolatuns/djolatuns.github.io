@@ -56,7 +56,7 @@ $('uploadForm').addEventListener('submit',async e=>{
   audioResumeKey='olatuns-tus-audio:'+user.id+':'+audio.name+':'+audio.size+':'+audio.lastModified;
   coverResumeKey=coverFile?'olatuns-tus-cover:'+user.id+':'+coverFile.name+':'+coverFile.size+':'+coverFile.lastModified:null;
   const savedAudioPath=localStorage.getItem(audioResumeKey);
-  const base=savedAudioPath?savedAudioPath.replace(/\\.[^.]+$/,'').replace(/-cover$/,''):user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  const base=savedAudioPath?savedAudioPath.replace(/\.[^.]+$/,'').replace(/-cover$/,''):user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
   audioPath=savedAudioPath||base+'.'+ext(audio);
   localStorage.setItem(audioResumeKey,audioPath);
   await uploadWithProgress(audio,audioPath,'Uploading audio',accessToken);
