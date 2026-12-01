@@ -64,7 +64,7 @@ body{background:#080808!important;color:#f5f5f5}
 <div>
 <div class="panel">
 <h3>1. Choose your audio</h3><p class="hint">Select the finished mixtape from your phone or computer. MP3, AAC, WAV, OGG and WebM are supported.</p>
-<label class="dropzone" for="audio"><span class="upload-symbol">↑</span><strong>Tap to choose audio file</strong><small>or drag and drop it here · Maximum 100 MB</small><input id="audio" type="file" required accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm"></label>
+<label class="dropzone" for="audio"><span class="upload-symbol">↑</span><strong>Tap to choose audio file</strong><small>or drag and drop it here · App limit 100 MB; storage limits may vary</small><input id="audio" type="file" required accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm"></label>
 <div class="file-chip" id="audioChip"><span class="file-icon">♫</span><span class="file-name" id="audioInfo"></span><span class="file-size" id="audioSize"></span></div>
 </div>
 <div class="panel">
@@ -186,6 +186,8 @@ $('uploadForm').addEventListener('submit',async e=>{
   coverFile=null;
   $('coverPreview').innerHTML='';
   $('audioInfo').textContent='';
+  $('audioSize').textContent='';
+  $('audioChip').classList.remove('show');
   localStorage.removeItem(audioResumeKey);
   if(coverResumeKey)localStorage.removeItem(coverResumeKey);
   msg('uploadStatus','✓ Uploaded successfully. Your mixtape is now saved in the library.');
