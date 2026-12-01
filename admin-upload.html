@@ -83,10 +83,8 @@ $('uploadForm').addEventListener('submit',async e=>{
   await loadReleases();
  }catch(err){
   const detail=String(err?.message||err||'Unknown upload error');
-  if(audioUploaded&&audioPath)await cloud.storage.from('olatuns-mixtapes').remove([audioPath]);
-  if(coverUploaded&&coverPath)await cloud.storage.from('olatuns-mixtapes').remove([coverPath]);
-  if(audioResumeKey)localStorage.removeItem(audioResumeKey);
-  if(coverResumeKey)localStorage.removeItem(coverResumeKey);
+  if(audioUploaded&&audioPath){await cloud.storage.from('olatuns-mixtapes').remove([audioPath]);if(audioResumeKey)localStorage.removeItem(audioResumeKey)}
+  if(coverUploaded&&coverPath){await cloud.storage.from('olatuns-mixtapes').remove([coverPath]);if(coverResumeKey)localStorage.removeItem(coverResumeKey)}
   const lower=detail.toLowerCase();
   if(lower.includes('413')||lower.includes('too large')||lower.includes('exceed')||lower.includes('maximum')||lower.includes('payload')){
    msg('uploadStatus','Upload rejected because this file exceeds the storage bucket/project upload-size limit. Increase the Supabase Storage global file-size limit or use a smaller/compressed audio file. Details: '+detail);
