@@ -114,14 +114,14 @@ async function requireAdminMfa(){
   if(!code){await cloud.auth.mfa.unenroll({factorId:enrolled.data.id});throw new Error('Authenticator setup cancelled.');}
   const challenge=await cloud.auth.mfa.challenge({factorId:enrolled.data.id});
   if(challenge.error)throw challenge.error;
-  const verified=await cloud.auth.mfa.verify({factorId:enrolled.data.id,challengeId:challenge.data.id,code:String(code).replace(/\\s/g,'')});
+  const verified=await cloud.auth.mfa.verify({factorId:enrolled.data.id,challengeId:challenge.data.id,code:String(code).replace(/\s/g,'')});
   if(verified.error)throw verified.error;
  }else{
   const challenge=await cloud.auth.mfa.challenge({factorId:factor.id});
   if(challenge.error)throw challenge.error;
   const code=prompt('Enter the current 6-digit code from your DJ OLATUNS administrator authenticator.');
   if(!code)throw new Error('Administrator verification cancelled.');
-  const verified=await cloud.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:String(code).replace(/\\s/g,'')});
+  const verified=await cloud.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:String(code).replace(/\s/g,'')});
   if(verified.error)throw verified.error;
  }
  const confirmed=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
