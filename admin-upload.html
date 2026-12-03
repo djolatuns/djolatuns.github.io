@@ -64,7 +64,7 @@ body{background:#080808!important;color:#f5f5f5}
 <div>
 <div class="panel">
 <h3>1. Choose your audio</h3><p class="hint">Select the finished mixtape from your phone or computer. MP3, AAC, WAV, OGG and WebM are supported.</p>
-<label class="dropzone" for="audio"><span class="upload-symbol">↑</span><strong>Tap to choose audio file</strong><small>or drag and drop it here · App limit 100 MB; storage limits may vary</small><input id="audio" type="file" required accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm"></label>
+<label class="dropzone" for="audio"><span class="upload-symbol">↑</span><strong>Tap to choose audio file</strong><small>or drag and drop it here · Up to 1 GB per mixtape · resumable upload</small><input id="audio" type="file" required accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/flac,audio/x-flac,audio/aiff,audio/x-aiff"></label>
 <div class="file-chip" id="audioChip"><span class="file-icon">♫</span><span class="file-name" id="audioInfo"></span><span class="file-size" id="audioSize"></span></div>
 </div>
 <div class="panel">
@@ -97,7 +97,38 @@ body{background:#080808!important;color:#f5f5f5}
 const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co',SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,isAdmin=false,coverFile=null,activeTusUpload=null,activeTusReject=null,cancelUploadRequested=false;const $=id=>document.getElementById(id);function msg(id,s){$(id).textContent=s||''}function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const OFFICIAL_ADMIN_EMAIL='ismailtaiw201@gmail.com';
-let authCheckInProgress=false;
+
+async function requireAdminMfa(){
+ const aal=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(aal.error)throw aal.error;
+ if(aal.data?.currentLevel==='aal2')return true;
+ const listed=await cloud.auth.mfa.listFactors();
+ if(listed.error)throw listed.error;
+ let factor=(listed.data?.totp||[]).find(x=>x.status==='verified');
+ if(!factor){
+  const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator'});
+  if(enrolled.error)throw enrolled.error;
+  const secret=enrolled.data?.totp?.secret;
+  const uri=enrolled.data?.totp?.uri;
+  const code=prompt('Set up your administrator authenticator. Add a new TOTP account in Google Authenticator, Microsoft Authenticator or 2FAS using this secret key:\n\n'+secret+'\n\nAccount: DJ OLATUNS Admin\n\nEnter the 6-digit code shown by your authenticator to finish setup.');
+  if(!code){await cloud.auth.mfa.unenroll({factorId:enrolled.data.id});throw new Error('Authenticator setup cancelled.');}
+  const challenge=await cloud.auth.mfa.challenge({factorId:enrolled.data.id});
+  if(challenge.error)throw challenge.error;
+  const verified=await cloud.auth.mfa.verify({factorId:enrolled.data.id,challengeId:challenge.data.id,code:String(code).replace(/\\s/g,'')});
+  if(verified.error)throw verified.error;
+ }else{
+  const challenge=await cloud.auth.mfa.challenge({factorId:factor.id});
+  if(challenge.error)throw challenge.error;
+  const code=prompt('Enter the current 6-digit code from your DJ OLATUNS administrator authenticator.');
+  if(!code)throw new Error('Administrator verification cancelled.');
+  const verified=await cloud.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:String(code).replace(/\\s/g,'')});
+  if(verified.error)throw verified.error;
+ }
+ const confirmed=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(confirmed.error||confirmed.data?.currentLevel!=='aal2')throw new Error('Second-factor verification was not completed.');
+ return true;
+}
+\nlet authCheckInProgress=false;
 function showAdminLocked(message){user=null;isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';$('signout').style.display='none';msg('authStatus',message)}
 async function checkSession(session){
  if(authCheckInProgress)return;authCheckInProgress=true;
@@ -106,7 +137,7 @@ async function checkSession(session){
   const signedInUser=current?.user;
   if(!signedInUser){showAdminLocked('You are not signed in to the DJ OLATUNS app. Sign in with your official account, then return here.');return}
   if(String(signedInUser.email||'').toLowerCase()!==OFFICIAL_ADMIN_EMAIL){showAdminLocked('This page is reserved for the official DJ OLATUNS administrator account. Sign out and sign in to the app with the official email.');return}
-  user=signedInUser;isAdmin=true;$('authCard').style.display='none';$('uploadSection').style.display='block';$('signout').style.display='inline-flex';await loadReleases();
+  user=signedInUser;msg('authStatus','Verifying your administrator authenticator…');await requireAdminMfa();isAdmin=true;$('authCard').style.display='none';$('uploadSection').style.display='block';$('signout').style.display='inline-flex';await loadReleases();
  }catch(err){showAdminLocked('Could not verify your app session: '+(err?.message||err)+'. Open the app, sign in again, then return.')}
  finally{authCheckInProgress=false}
 }
@@ -117,7 +148,7 @@ $('audio').addEventListener('change',e=>{const f=e.target.files?.[0];$('audioInf
 function wireDropzone(inputId){const input=$(inputId),zone=input.closest('.dropzone');['dragenter','dragover'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove('dragover')}));zone.addEventListener('drop',e=>{const file=e.dataTransfer.files?.[0];if(!file)return;try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}})}
 wireDropzone('audio');wireDropzone('cover');
 $('cover').addEventListener('change',e=>{coverFile=e.target.files?.[0]||null;$('coverPreview').innerHTML='';if(!coverFile)return;if(!['image/jpeg','image/png','image/webp'].includes(coverFile.type)||coverFile.size>5*1024*1024){coverFile=null;e.target.value='';$('coverPreview').textContent='Choose JPG, PNG or WebP artwork under 5 MB.';return}const img=document.createElement('img');img.className='preview';img.alt='Cover preview';img.src=URL.createObjectURL(coverFile);$('coverPreview').appendChild(img)});
-function ext(file){return ({'audio/mpeg':'mp3','audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-wav':'wav','audio/webm':'webm','image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type]}
+function ext(file){return ({'audio/mpeg':'mp3','audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-wav':'wav','audio/webm':'webm','audio/flac':'flac','audio/x-flac':'flac','audio/aiff':'aiff','audio/x-aiff':'aiff','image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type]}
 function uploadWithProgress(file,path,label,accessToken){
  return new Promise((resolve,reject)=>{
   if(!window.tus?.Upload){reject(new Error('Resumable upload library did not load. Check your internet connection and reload the page.'));return}
@@ -159,7 +190,7 @@ $('uploadForm').addEventListener('submit',async e=>{
  if(!isAdmin||!user)return;
  const audio=$('audio').files[0],title=$('title').value.trim(),description=$('description').value.trim();
  if(!audio||!title)return;
- if(audio.size>100*1024*1024){msg('uploadStatus','Audio is larger than the 100 MB app limit.');return}
+ if(audio.size>1024*1024*1024){msg('uploadStatus','Audio is larger than the 1 GB per-file limit.');return}
  if(!ext(audio)){msg('uploadStatus','Unsupported audio file type.');return}
  if(coverFile&&coverFile.size>5*1024*1024){msg('uploadStatus','Artwork must be 5 MB or smaller.');return}
  const button=e.target.querySelector('button[type=submit]');
