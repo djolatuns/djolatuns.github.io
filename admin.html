@@ -79,6 +79,7 @@ async function checkSession(session){
  $('authStatus').textContent='Checking administrator access…';
  const {data,error}=await cloud.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  isAdmin=!!data&&!error;
+ if(isAdmin){try{$('authStatus').textContent='Verifying your administrator authenticator…';await requireAdminMfa();}catch(mfaError){isAdmin=false;$('authStatus').textContent=mfaError?.message||'Administrator verification failed.';showLogin();return}}
  $('loginPanel').style.display='none';$('signOut').style.display='inline-block';
  if(!isAdmin){$('dashboard').style.display='none';$('deniedPanel').style.display='block';$('authStatus').textContent='';return}
  $('deniedPanel').style.display='none';$('dashboard').style.display='block';
