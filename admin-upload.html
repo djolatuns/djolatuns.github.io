@@ -96,7 +96,7 @@ body{background:#080808!important;color:#f5f5f5}
 </section></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script><script>
 const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co',SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,isAdmin=false,coverFile=null,activeTusUpload=null,activeTusReject=null,cancelUploadRequested=false;const $=id=>document.getElementById(id);function msg(id,s){$(id).textContent=s||''}function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const OFFICIAL_ADMIN_EMAIL='ismailtaiw@gmail.com';
+const OFFICIAL_ADMIN_EMAIL='ismailtaiw201@gmail.com';
 let authCheckInProgress=false;
 function showAdminLocked(message){user=null;isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';$('signout').style.display='none';msg('authStatus',message)}
 async function checkSession(session){
