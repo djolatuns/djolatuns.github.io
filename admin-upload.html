@@ -128,7 +128,8 @@ async function requireAdminMfa(){
  if(confirmed.error||confirmed.data?.currentLevel!=='aal2')throw new Error('Second-factor verification was not completed.');
  return true;
 }
-\nlet authCheckInProgress=false;
+
+let authCheckInProgress=false;
 function showAdminLocked(message){user=null;isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';$('signout').style.display='none';msg('authStatus',message)}
 async function checkSession(session){
  if(authCheckInProgress)return;authCheckInProgress=true;
