@@ -100,7 +100,7 @@ jobs:
           node --check .github/scripts/live-smoke.cjs
           node <<'NODE'
           const fs=require('fs'),vm=require('vm');
-          for(const file of ['booking.html','admin.html']){
+          for(const file of ['booking.html','admin.html','admin-upload.html']){
             const html=fs.readFileSync(file,'utf8');
             const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
             if(!scripts.length) throw Error('No inline JavaScript found in '+file);
