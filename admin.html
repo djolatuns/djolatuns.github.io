@@ -93,7 +93,7 @@ $('pinForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('pinSubmit');btn.disabled=true;setStatus('pinStatus','Verifying securely…');
  try{
   const status=await adminPinCall('status'),pin=$('pinInput').value;
-  if(!/^\\d{8}$/.test(pin))throw new Error('Enter exactly 8 digits.');
+  if(!/^[0-9]{8}$/.test(pin))throw new Error('Enter exactly 8 digits.');
   if(!status.configured){if(pin!==$('pinConfirm').value)throw new Error('The PIN entries do not match.');await unlockWithPin('setup',pin)}
   else await unlockWithPin('verify',pin);
  }catch(err){setStatus('pinStatus',err.message||'PIN verification failed.');$('pinInput').value='';$('pinInput').focus()}
