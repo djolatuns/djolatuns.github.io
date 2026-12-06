@@ -104,33 +104,39 @@ async function requireAdminMfa(){
  if(aal.data?.currentLevel==='aal2')return true;
  const listed=await cloud.auth.mfa.listFactors();
  if(listed.error)throw listed.error;
- let factor=(listed.data?.totp||[]).find(x=>x.status==='verified');
+ const factors=listed.data?.totp||[];
+ let factor=factors.find(x=>x.status==='verified'),code;
  if(!factor){
+  for(const stale of factors.filter(x=>x.status==='unverified')){
+   const removed=await cloud.auth.mfa.unenroll({factorId:stale.id});
+   if(removed.error)throw new Error('An unfinished authenticator setup must be cleared first: '+removed.error.message);
+  }
   const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator'});
   if(enrolled.error)throw enrolled.error;
-  const secret=enrolled.data?.totp?.secret;
-  const uri=enrolled.data?.totp?.uri;
-  const code=prompt('Set up your administrator authenticator. Add a new TOTP account in Google Authenticator, Microsoft Authenticator or 2FAS using this secret key:\n\n'+secret+'\n\nAccount: DJ OLATUNS Admin\n\nEnter the 6-digit code shown by your authenticator to finish setup.');
-  if(!code){await cloud.auth.mfa.unenroll({factorId:enrolled.data.id});throw new Error('Authenticator setup cancelled.');}
-  const challenge=await cloud.auth.mfa.challenge({factorId:enrolled.data.id});
-  if(challenge.error)throw challenge.error;
-  const verified=await cloud.auth.mfa.verify({factorId:enrolled.data.id,challengeId:challenge.data.id,code:String(code).replace(/\s/g,'')});
-  if(verified.error)throw verified.error;
+  factor=enrolled.data;
+  const secret=factor.totp?.secret;
+  if(!secret)throw new Error('Authenticator setup could not be started. Please try again.');
+  code=prompt('Set up your administrator authenticator. Add a TOTP account in Google Authenticator, Microsoft Authenticator or 2FAS using this secret key:\\n\\n'+secret+'\\n\\nAccount: DJ OLATUNS Admin\\n\\nEnter the 6-digit code shown by your authenticator.');
+  if(!code){await cloud.auth.mfa.unenroll({factorId:factor.id});throw new Error('Authenticator setup cancelled.');}
  }else{
-  const challenge=await cloud.auth.mfa.challenge({factorId:factor.id});
-  if(challenge.error)throw challenge.error;
-  const code=prompt('Enter the current 6-digit code from your DJ OLATUNS administrator authenticator.');
+  code=prompt('Enter the current 6-digit code from your DJ OLATUNS administrator authenticator.');
   if(!code)throw new Error('Administrator verification cancelled.');
-  const verified=await cloud.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:String(code).replace(/\s/g,'')});
-  if(verified.error)throw verified.error;
  }
+ const challenge=await cloud.auth.mfa.challenge({factorId:factor.id});
+ if(challenge.error)throw challenge.error;
+ const verified=await cloud.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:String(code).replace(/\\s/g,'')});
+ if(verified.error)throw verified.error;
  const confirmed=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
  if(confirmed.error||confirmed.data?.currentLevel!=='aal2')throw new Error('Second-factor verification was not completed.');
  return true;
 }
 
-let authCheckInProgress=false;
-function showAdminLocked(message){user=null;isAdmin=false;$('authCard').style.display='block';$('uploadSection').style.display='none';$('signout').style.display='none';msg('authStatus',message)}
+let authCheckInProgress=false,idleTimer=null,hiddenAt=null;
+function showAdminLocked(message){user=null;isAdmin=false;if(idleTimer)clearTimeout(idleTimer);$('authCard').style.display='block';$('uploadSection').style.display='none';$('signout').style.display='none';msg('authStatus',message)}
+function resetUploadIdleTimer(){
+ if(idleTimer)clearTimeout(idleTimer);
+ idleTimer=setTimeout(async()=>{await cloud.auth.signOut();showAdminLocked('For your protection, the administrator session was locked after 15 minutes of inactivity. Sign in again.');},15*60*1000);
+}
 async function checkSession(session){
  if(authCheckInProgress)return;authCheckInProgress=true;
  try{
@@ -138,10 +144,19 @@ async function checkSession(session){
   const signedInUser=current?.user;
   if(!signedInUser){showAdminLocked('You are not signed in to the DJ OLATUNS app. Sign in with your official account, then return here.');return}
   if(String(signedInUser.email||'').toLowerCase()!==OFFICIAL_ADMIN_EMAIL){showAdminLocked('This page is reserved for the official DJ OLATUNS administrator account. Sign out and sign in to the app with the official email.');return}
-  user=signedInUser;msg('authStatus','Verifying your administrator authenticator…');await requireAdminMfa();isAdmin=true;$('authCard').style.display='none';$('uploadSection').style.display='block';$('signout').style.display='inline-flex';await loadReleases();
+  user=signedInUser;
+  const marker=await cloud.from('admin_users').select('user_id').eq('user_id',signedInUser.id).maybeSingle();
+  if(marker.error||!marker.data){showAdminLocked('This account is not authorised on the DJ OLATUNS administrator allow-list.');return}
+  msg('authStatus','Verifying your administrator authenticator…');
+  await requireAdminMfa();
+  const aal=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aal.error||aal.data?.currentLevel!=='aal2')throw new Error('Administrator verification is incomplete.');
+  isAdmin=true;$('authCard').style.display='none';$('uploadSection').style.display='block';$('signout').style.display='inline-flex';resetUploadIdleTimer();await loadReleases();
  }catch(err){showAdminLocked('Could not verify your app session: '+(err?.message||err)+'. Open the app, sign in again, then return.')}
  finally{authCheckInProgress=false}
 }
+['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(isAdmin)resetUploadIdleTimer()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}if(isAdmin&&hiddenAt&&Date.now()-hiddenAt>=15*60*1000){cloud.auth.signOut().then(()=>showAdminLocked('For your protection, the administrator session was locked after 15 minutes away. Sign in again.'));}else if(isAdmin)resetUploadIdleTimer();hiddenAt=null});
 cloud.auth.onAuthStateChange((event,session)=>{Promise.resolve().then(()=>checkSession(session))});
 Promise.resolve().then(()=>checkSession(null));
 $('signout').addEventListener('click',async()=>{await cloud.auth.signOut();showAdminLocked('Signed out. Sign in to the DJ OLATUNS app with the official administrator email to unlock this page.');});
