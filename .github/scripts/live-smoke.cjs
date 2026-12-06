@@ -54,6 +54,12 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    await deepLinkPage.close();
    const css=await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
    if(!css||css==='rgba(0, 0, 0, 0)'||css==='rgb(255, 255, 255)') throw new Error('App stylesheet did not apply a dark background: '+css);
+   for(const [path,marker] of [['admin.html','pinForm'],['admin-upload.html','uploadPinForm']]){
+    const res=await page.request.get('https://djolatuns.github.io/'+path+'?smoke='+Date.now());
+    if(!res.ok()) throw new Error(path+' failed: HTTP '+res.status());
+    const html=await res.text();
+    if(!html.includes(marker)||html.includes('mfa.')) throw new Error(path+' is not serving the new administrator PIN security page.');
+   }
    const bookingResponse=await page.request.get('https://djolatuns.github.io/booking.html?smoke='+Date.now());
    if(!bookingResponse.ok()) throw new Error('Public booking page failed: HTTP '+bookingResponse.status());
    const bookingHtml=await bookingResponse.text();
