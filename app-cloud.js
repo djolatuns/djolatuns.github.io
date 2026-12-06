@@ -2,6 +2,7 @@ const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co';
 const SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';
 const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 let cloudUser=null,cloudProfile=null,coverSelected=null,profileFileSelected=null;
+let accountSetupPromise=null;
 let isOlatunsAdmin=false,cloudPosts=[],cloudLikeIds=new Set(),selectedCommunityFile=null;
 function authCaptchaToken(form){return form?.querySelector('input[name="cf-turnstile-response"]')?.value||''}
 function resetAuthCaptcha(form){if(window.turnstile&&form){const widget=form.querySelector('.cf-turnstile');if(widget){try{window.turnstile.reset(widget)}catch(_){}}}}
@@ -100,8 +101,8 @@ async function loadCloudProfile(){
  const adminSection=document.getElementById('adminToolsSection');if(adminSection)adminSection.style.display='none';
  resetCloudProfile();
  const {data,error}=await cloud.from('profiles').select('*').eq('id',cloudUser.id).maybeSingle();
- if(error){console.error(error);authMsg('Signed in, but your profile could not load. Check your connection and refresh.');return}
- if(!data){authMsg('Your account is signed in, but its profile has not been created yet. Please contact support if this continues.');return}
+ if(error){console.error(error);authMsg('Signed in, but your profile could not load. Check your connection and refresh.');return false}
+ if(!data){authMsg('Your account is signed in, but its profile has not been created yet. Please contact support if this continues.');return false}
  cloudProfile=data;
  user={name:data.display_name||'',username:data.username||'',bio:data.bio||'',photo:data.avatar_path||'',cover:data.cover_photo_path||''};
  updateProfileUI();
@@ -124,11 +125,31 @@ async function loadCloudProfile(){
  if(stats)stats.textContent='Followers '+followerTotal+' · Following '+followingTotal;
  const followerButtonCount=document.getElementById('followersCount');if(followerButtonCount)followerButtonCount.textContent=followerTotal;
  const followingButtonCount=document.getElementById('followingCount');if(followingButtonCount)followingButtonCount.textContent=followingTotal;
+ return true;
 }
 function finishStartup(){const splash=document.getElementById('appStartup');if(splash)splash.style.display='none'}
-function showApp(){finishStartup();document.body.classList.remove('locked');document.getElementById('authGate').style.display='none';loadCloudProfile();loadCommunity();loadOlatunsMixtapes()}
+function beginStartup(){const splash=document.getElementById('appStartup');if(splash)splash.style.display='flex';const status=document.getElementById('startupStatus');if(status)status.textContent='Setting up';document.body.classList.add('locked');document.getElementById('authGate').style.display='none'}
+async function showApp(){
+ if(accountSetupPromise)return accountSetupPromise;
+ accountSetupPromise=(async()=>{
+  beginStartup();
+  try{
+   const profileReady=await loadCloudProfile();
+   if(!profileReady)throw new Error('PROFILE_SETUP_INCOMPLETE');
+   await Promise.all([loadCommunity(),loadOlatunsMixtapes()]);
+   document.body.classList.remove('locked');
+   finishStartup();
+  }catch(error){
+   console.error('Account setup did not finish:',error);
+   finishStartup();
+   document.body.classList.add('locked');
+   document.getElementById('authGate').style.display='flex';
+   authMsg('Your account is signed in, but setup could not finish. Please check your connection and try again.');
+  }
+ })();
+ try{return await accountSetupPromise}finally{accountSetupPromise=null}
+}
 cloud.auth.onAuthStateChange((event,session)=>{
- finishStartup();
  const previousId=cloudUser?.id||null;
  cloudUser=session?.user||null;
  if(cloudUser){
@@ -143,6 +164,7 @@ cloud.auth.onAuthStateChange((event,session)=>{
    document.getElementById('authGate').style.display='flex';
   }
  }else{
+  finishStartup();
   cloudPosts=[];cloudLikeIds=new Set();isOlatunsAdmin=false;window.olatunsAdmin=false;
   selectedCommunityFile=null;profileFileSelected=null;coverSelected=null;
   resetCloudProfile();
