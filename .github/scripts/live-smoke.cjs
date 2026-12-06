@@ -33,7 +33,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     if(!experienceSource.includes('searchMessengerMembers')||!experienceSource.includes('postgres_changes')||!experienceSource.includes('start_direct_conversation')) throw new Error('Private chat search or realtime chat support is missing');
     if(!await page.locator('#voiceRecordButton').count()||!await page.locator('#voicePreviewAudio').count()||!experienceSource.includes('MediaRecorder')||!experienceSource.includes('sendVoiceMessage')||!experienceSource.includes('private-voice-messages')||!experienceSource.includes('createSignedUrl')) throw new Error('Private voice recording, upload or playback support is missing');
    if(!experienceSource.includes("const OLATUNS_APP_VERSION='2026.11.26.1'")) throw new Error('App version label is missing or stale');
-   if(!swSource.includes('olatuns-shell-v28')||!swSource.includes('app-core.js?v=9')||!swSource.includes('app-experience.js?v=11')) throw new Error('Service worker cache references are stale');
+   if(!swSource.includes('olatuns-shell-v29')||!swSource.includes('app-core.js?v=9')||!swSource.includes('app-experience.js?v=11')) throw new Error('Service worker cache references are stale');
    const cloudSource=await (await page.request.get('https://djolatuns.github.io/app-cloud.js?smoke='+Date.now())).text();
    if(!cloudSource.includes('persistSession:true')||!cloudSource.includes('autoRefreshToken:true')) throw new Error('Persistent sign-in session configuration is missing');
    if(!cloudSource.includes('resetCloudProfile')||!cloudSource.includes("username_available")) throw new Error('Live account protections are not updated yet');
