@@ -23,6 +23,7 @@ body{background:#080808!important;color:#f5f5f5}
 .field{margin:0 0 16px}
 .field label{display:block;font-size:13px;font-weight:650;margin:0 0 8px;color:#e9e9e9}
 .field input:not([type=file]),.field textarea{width:100%;box-sizing:border-box;background:#080808;color:#fff;border:1px solid #333;border-radius:11px;padding:13px;font:inherit;font-size:14px;outline:none}
+.field select{width:100%;box-sizing:border-box;background:#080808;color:#fff;border:1px solid #333;border-radius:11px;padding:13px;font:inherit;font-size:14px;outline:none}
 .field input:focus,.field textarea:focus{border-color:#c9a64f}
 .field textarea{resize:vertical;min-height:100px}
 .dropzone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:145px;padding:18px;border:1.5px dashed #5c4a28;border-radius:14px;background:linear-gradient(145deg,#1b170e,#101010);cursor:pointer;transition:.2s}
@@ -63,9 +64,16 @@ body{background:#080808!important;color:#f5f5f5}
 <div class="upload-layout">
 <div>
 <div class="panel">
-<h3>1. Choose your audio</h3><p class="hint">Select the finished mixtape from your phone or computer. MP3, AAC, WAV, OGG and WebM are supported.</p>
-<label class="dropzone" for="audio"><span class="upload-symbol">↑</span><strong>Tap to choose audio file</strong><small>or drag and drop it here · Up to 1 GB per mixtape · resumable upload</small><input id="audio" type="file" required accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/flac,audio/x-flac,audio/aiff,audio/x-aiff"></label>
+<h3>1. Choose your audio source</h3><p class="hint">Use Supabase for smaller files, or Mixcloud for long DJ shows above the free Supabase upload limit.</p>
+<div class="field"><label for="audioSource">Audio hosting</label><select id="audioSource"><option value="supabase">Upload audio to DJ OLATUNS (up to 50 MB on Free)</option><option value="mixcloud">Use a Mixcloud show link (up to 4 GB)</option></select></div>
+<div id="supabaseAudioArea">
+<label class="dropzone" for="audio"><span class="upload-symbol">↑</span><strong>Tap to choose audio file</strong><small>MP3, AAC, WAV, OGG or WebM · Maximum 50 MB on Supabase Free</small><input id="audio" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/flac,audio/x-flac,audio/aiff,audio/x-aiff"></label>
 <div class="file-chip" id="audioChip"><span class="file-icon">♫</span><span class="file-name" id="audioInfo"></span><span class="file-size" id="audioSize"></span></div>
+</div>
+<div id="mixcloudAudioArea" hidden>
+<div class="field"><label for="mixcloudUrl">Mixcloud show URL *</label><input id="mixcloudUrl" type="url" inputmode="url" placeholder="https://www.mixcloud.com/username/show-name/"></div>
+<p class="hint">Upload the show to Mixcloud first, then paste its public show link here. Free Mixcloud accounts currently allow up to 10 published shows. The app will open the show on Mixcloud when a member taps Listen.</p>
+</div>
 </div>
 <div class="panel">
 <h3>2. Release information</h3><p class="hint">Give your mixtape a clear title and tell listeners what to expect.</p>
@@ -157,6 +165,10 @@ $('signout').addEventListener('click',async()=>{await cloud.auth.signOut();showA
 $('audio').addEventListener('change',e=>{const f=e.target.files?.[0];$('audioInfo').textContent=f?f.name:'';$('audioSize').textContent=f?(f.size/1024/1024).toFixed(1)+' MB':'';$('audioChip').classList.toggle('show',!!f)});
 function wireDropzone(inputId){const input=$(inputId),zone=input.closest('.dropzone');['dragenter','dragover'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove('dragover')}));zone.addEventListener('drop',e=>{const file=e.dataTransfer.files?.[0];if(!file)return;try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}})}
 wireDropzone('audio');wireDropzone('cover');
+function updateAudioSourceUI(){const external=$('audioSource').value==='mixcloud';$('supabaseAudioArea').hidden=external;$('mixcloudAudioArea').hidden=!external;$('audio').required=!external;$('mixcloudUrl').required=external;if(external){$('audio').value='';$('audioChip').classList.remove('show')}else $('mixcloudUrl').value=''}
+$('audioSource').addEventListener('change',updateAudioSourceUI);updateAudioSourceUI();
+function normalizeMixcloudUrl(value){try{const u=new URL(value.trim());if(u.protocol!=='https:'||!['mixcloud.com','www.mixcloud.com'].includes(u.hostname.toLowerCase()))return null;const parts=u.pathname.split('/').filter(Boolean);if(parts.length!==2||!parts.every(p=>/^[a-zA-Z0-9_-]+$/.test(p)))return null;return 'https://www.mixcloud.com/'+parts[0]+'/'+parts[1]+'/'}catch(_){return null}}
+
 $('cover').addEventListener('change',e=>{coverFile=e.target.files?.[0]||null;$('coverPreview').innerHTML='';if(!coverFile)return;if(!['image/jpeg','image/png','image/webp'].includes(coverFile.type)||coverFile.size>5*1024*1024){coverFile=null;e.target.value='';$('coverPreview').textContent='Choose JPG, PNG or WebP artwork under 5 MB.';return}const img=document.createElement('img');img.className='preview';img.alt='Cover preview';img.src=URL.createObjectURL(coverFile);$('coverPreview').appendChild(img)});
 function ext(file){return ({'audio/mpeg':'mp3','audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-wav':'wav','audio/webm':'webm','audio/flac':'flac','audio/x-flac':'flac','audio/aiff':'aiff','audio/x-aiff':'aiff','image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type]}
 function uploadWithProgress(file,path,label,accessToken){
@@ -198,10 +210,13 @@ $('cancelUpload').addEventListener('click',async()=>{
 $('uploadForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!isAdmin||!user)return;
- const audio=$('audio').files[0],title=$('title').value.trim(),description=$('description').value.trim();
- if(!audio||!title)return;
- if(audio.size>1024*1024*1024){msg('uploadStatus','Audio is larger than the 1 GB per-file limit.');return}
- if(!ext(audio)){msg('uploadStatus','Unsupported audio file type.');return}
+ const source=$('audioSource').value,audio=$('audio').files[0],title=$('title').value.trim(),description=$('description').value.trim();
+ if(!title){msg('uploadStatus','Enter a mixtape title.');return}
+ const mixcloudUrl=source==='mixcloud'?normalizeMixcloudUrl($('mixcloudUrl').value):null;
+ if(source==='mixcloud'&&!mixcloudUrl){msg('uploadStatus','Enter a valid Mixcloud show URL, for example https://www.mixcloud.com/username/show-name/');return}
+ if(source==='supabase'&&!audio){msg('uploadStatus','Choose an audio file.');return}
+ if(source==='supabase'&&audio.size>50*1024*1024){msg('uploadStatus','This Supabase Free project accepts up to 50 MB per file. Choose Mixcloud for this larger DJ mix.');return}
+ if(source==='supabase'&&!ext(audio)){msg('uploadStatus','Unsupported audio file type.');return}
  if(coverFile&&coverFile.size>5*1024*1024){msg('uploadStatus','Artwork must be 5 MB or smaller.');return}
  const button=e.target.querySelector('button[type=submit]');
  button.disabled=true;cancelUploadRequested=false;$('cancelUpload').style.display='block';$('cancelUpload').disabled=false;
@@ -212,17 +227,19 @@ $('uploadForm').addEventListener('submit',async e=>{
   if(sessionError||!sessionData?.session)throw new Error('Your admin session has expired. Sign in again, then retry.');
   const accessToken=sessionData.session.access_token;
   if(cancelUploadRequested)throw new Error('UPLOAD_CANCELLED');
-  audioResumeKey='olatuns-tus-audio:'+user.id+':'+audio.name+':'+audio.size+':'+audio.lastModified;
-  coverResumeKey=coverFile?'olatuns-tus-cover:'+user.id+':'+coverFile.name+':'+coverFile.size+':'+coverFile.lastModified:null;
-  const savedAudioPath=localStorage.getItem(audioResumeKey);
-  const base=savedAudioPath?savedAudioPath.replace(/\.[^.]+$/,'').replace(/-cover$/,''):user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-  audioPath=savedAudioPath||base+'.'+ext(audio);
-  localStorage.setItem(audioResumeKey,audioPath);
-  await uploadWithProgress(audio,audioPath,'Uploading audio',accessToken);
-  audioUploaded=true;
-  if(cancelUploadRequested)throw new Error('UPLOAD_CANCELLED');
-  if(coverFile){
-   coverPath=(localStorage.getItem(coverResumeKey))||base+'-cover.'+ext(coverFile);
+  if(source==='supabase'){
+   audioResumeKey='olatuns-tus-audio:'+user.id+':'+audio.name+':'+audio.size+':'+audio.lastModified;
+   const savedAudioPath=localStorage.getItem(audioResumeKey);
+   const base=savedAudioPath?savedAudioPath.replace(/\.[^.]+$/,'').replace(/-cover$/,''):user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+   audioPath=savedAudioPath||base+'.'+ext(audio);
+   localStorage.setItem(audioResumeKey,audioPath);
+   await uploadWithProgress(audio,audioPath,'Uploading audio',accessToken);
+   audioUploaded=true;
+   if(cancelUploadRequested)throw new Error('UPLOAD_CANCELLED');
+   if(coverFile){coverResumeKey='olatuns-tus-cover:'+user.id+':'+coverFile.name+':'+coverFile.size+':'+coverFile.lastModified;coverPath=(localStorage.getItem(coverResumeKey))||base+'-cover.'+ext(coverFile);localStorage.setItem(coverResumeKey,coverPath);await uploadWithProgress(coverFile,coverPath,'Uploading artwork',accessToken);coverUploaded=true;if(cancelUploadRequested)throw new Error('UPLOAD_CANCELLED')}
+  }else if(coverFile){
+   coverResumeKey='olatuns-tus-cover:'+user.id+':'+coverFile.name+':'+coverFile.size+':'+coverFile.lastModified;
+   coverPath=localStorage.getItem(coverResumeKey)||user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-cover.'+ext(coverFile);
    localStorage.setItem(coverResumeKey,coverPath);
    await uploadWithProgress(coverFile,coverPath,'Uploading artwork',accessToken);
    coverUploaded=true;
@@ -233,35 +250,26 @@ $('uploadForm').addEventListener('submit',async e=>{
   msg('uploadStatus','Saving mixtape details…');
   const {error}=await db.from('olatuns_mixtapes').insert({
    title,description,cover_path:coverPath,audio_path:audioPath,
+   audio_source:source,external_url:source==='mixcloud'?mixcloudUrl:null,
    published:$('publish').checked,created_by:user.id
   });
   if(error)throw error;
-  e.target.reset();
-  coverFile=null;
-  $('coverPreview').innerHTML='';
-  $('audioInfo').textContent='';
-  $('audioSize').textContent='';
-  $('audioChip').classList.remove('show');
-  localStorage.removeItem(audioResumeKey);
+  e.target.reset();coverFile=null;$('coverPreview').innerHTML='';$('audioInfo').textContent='';$('audioSize').textContent='';$('audioChip').classList.remove('show');updateAudioSourceUI();
+  if(audioResumeKey)localStorage.removeItem(audioResumeKey);
   if(coverResumeKey)localStorage.removeItem(coverResumeKey);
-  msg('uploadStatus','✓ Uploaded successfully. Your mixtape is now saved in the library.');
+  msg('uploadStatus',source==='mixcloud'?'✓ Mixcloud show added to your DJ OLATUNS library.':'✓ Uploaded successfully. Your mixtape is now saved in the library.');
   await loadReleases();
  }catch(err){
   const detail=String(err?.message||err||'Unknown upload error');
   if(audioUploaded&&audioPath){await db.storage.from('olatuns-mixtapes').remove([audioPath]);if(audioResumeKey)localStorage.removeItem(audioResumeKey)}
   if(coverUploaded&&coverPath){await db.storage.from('olatuns-mixtapes').remove([coverPath]);if(coverResumeKey)localStorage.removeItem(coverResumeKey)}
   const lower=detail.toLowerCase();
-  if(lower.includes('upload_cancelled')){
-   msg('uploadStatus','Upload cancelled. Any completed temporary files were removed; your form is ready to try again.');
-  }else if(lower.includes('413')||lower.includes('too large')||lower.includes('exceed')||lower.includes('maximum')||lower.includes('payload')){
-   msg('uploadStatus','Upload rejected because this file exceeds the storage bucket/project upload-size limit. Increase the Supabase Storage global file-size limit or use a smaller/compressed audio file. Details: '+detail);
-  }else if(lower.includes('401')||lower.includes('jwt')||lower.includes('token')||lower.includes('unauthorized')){
-   msg('uploadStatus','Your secure upload session expired or was rejected. Sign out, sign in again, and retry. Details: '+detail);
-  }else{
-   msg('uploadStatus','Upload failed: '+detail+'. Your form is still here; check the connection and retry.');
-  }
+  if(lower.includes('upload_cancelled'))msg('uploadStatus','Upload cancelled. Any completed temporary files were removed; your form is ready to try again.');
+  else if(lower.includes('413')||lower.includes('too large')||lower.includes('exceed')||lower.includes('maximum')||lower.includes('payload'))msg('uploadStatus','Supabase rejected this file because it exceeds the Free plan upload limit. Use the Mixcloud option for large DJ shows. Details: '+detail);
+  else if(lower.includes('401')||lower.includes('jwt')||lower.includes('token')||lower.includes('unauthorized'))msg('uploadStatus','Your secure upload session expired or was rejected. Sign out, sign in again, and retry. Details: '+detail);
+  else msg('uploadStatus','Upload failed: '+detail+'. Your form is still here; check the connection and retry.');
  }finally{activeTusUpload=null;activeTusReject=null;$('cancelUpload').style.display='none';$('cancelUpload').disabled=false;button.disabled=false}
 });
-async function loadReleases(){if(!isAdmin)return;const el=$('releaseList');const {data,error}=await db.from('olatuns_mixtapes').select('id,title,description,cover_path,published,play_count,created_at').order('created_at',{ascending:false});if(error){el.textContent='Unable to load library: '+error.message;return}if(!data?.length){el.innerHTML='<div class="card">No uploaded mixtapes yet.</div>';return}const coverPaths=data.filter(x=>x.cover_path).map(x=>x.cover_path);let urls=new Map();if(coverPaths.length){const {data:signed}=await db.storage.from('olatuns-mixtapes').createSignedUrls(coverPaths,3600);(signed||[]).forEach((x,i)=>{if(x.signedUrl)urls.set(coverPaths[i],x.signedUrl)})}const {data:follows}=await db.from('olatuns_mixtape_follows').select('mixtape_id');const counts={};(follows||[]).forEach(x=>counts[x.mixtape_id]=(counts[x.mixtape_id]||0)+1);el.innerHTML=data.map(m=>'<div class="release-row">'+(urls.get(m.cover_path)?'<img src="'+esc(urls.get(m.cover_path))+'" alt="Artwork">':'<div class="cover-placeholder">♫</div>')+'<div class="details"><h3>'+esc(m.title)+'</h3><p>'+esc(m.published?'Published':'Draft')+' · '+Number(m.play_count||0).toLocaleString()+' plays · '+(counts[m.id]||0)+' follows</p><p>'+esc(m.description||'')+'</p></div><button class="btn danger" onclick="deleteRelease(\''+m.id+'\')">Delete permanently</button></div>').join('')}
+async function loadReleases(){if(!isAdmin)return;const el=$('releaseList');const {data,error}=await db.from('olatuns_mixtapes').select('id,title,description,cover_path,audio_source,external_url,published,play_count,created_at').order('created_at',{ascending:false});if(error){el.textContent='Unable to load library: '+error.message;return}if(!data?.length){el.innerHTML='<div class="card">No uploaded mixtapes yet.</div>';return}const coverPaths=data.filter(x=>x.cover_path).map(x=>x.cover_path);let urls=new Map();if(coverPaths.length){const {data:signed}=await db.storage.from('olatuns-mixtapes').createSignedUrls(coverPaths,3600);(signed||[]).forEach((x,i)=>{if(x.signedUrl)urls.set(coverPaths[i],x.signedUrl)})}const {data:follows}=await db.from('olatuns_mixtape_follows').select('mixtape_id');const counts={};(follows||[]).forEach(x=>counts[x.mixtape_id]=(counts[x.mixtape_id]||0)+1);el.innerHTML=data.map(m=>'<div class="release-row">'+(urls.get(m.cover_path)?'<img src="'+esc(urls.get(m.cover_path))+'" alt="Artwork">':'<div class="cover-placeholder">♫</div>')+'<div class="details"><h3>'+esc(m.title)+'</h3><p>'+esc(m.published?'Published':'Draft')+' · '+Number(m.play_count||0).toLocaleString()+' plays · '+(counts[m.id]||0)+' follows</p><p>'+esc(m.description||'')+'</p><p>'+esc(m.audio_source==='mixcloud'?'Hosted on Mixcloud':'Stored in DJ OLATUNS')+'</p></div><button class="btn danger" onclick="deleteRelease(\''+m.id+'\')">Delete permanently</button></div>').join('')}
 async function deleteRelease(id){if(!isAdmin||!confirm('Delete this mixtape?'))return;const {data,error}=await db.from('olatuns_mixtapes').select('audio_path,cover_path').eq('id',id).maybeSingle();if(error||!data){msg('uploadStatus','Could not fetch mixtape files.');return}const paths=[data.audio_path,data.cover_path].filter(Boolean);if(paths.length){const {error:storageError}=await db.storage.from('olatuns-mixtapes').remove(paths);if(storageError){msg('uploadStatus','File deletion failed: '+storageError.message);return}}const {error:deleteError}=await db.from('olatuns_mixtapes').delete().eq('id',id);if(deleteError){msg('uploadStatus','Delete failed: '+deleteError.message);return}msg('uploadStatus','Mixtape deleted.');await loadReleases()}
 </script></body></html>
