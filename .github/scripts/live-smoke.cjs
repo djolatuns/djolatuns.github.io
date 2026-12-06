@@ -69,6 +69,9 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    if(!adminResponse.ok()) throw new Error('Admin dashboard page failed: HTTP '+adminResponse.status());
    const adminHtml=await adminResponse.text();
    if(!/noindex,nofollow/i.test(adminHtml)) throw new Error('Admin dashboard is missing noindex protection.');
+   for(const feature of ['Administrator Control Centre','OFFICIAL_ADMIN_EMAIL','admin_users','getAuthenticatorAssuranceLevel','15*60*1000','Member directory','Bookings','Community review','Announcements','Support requests','Payment transactions','Administrator activity']){
+    if(!adminHtml.includes(feature)) throw new Error('Admin control centre check failed: missing '+feature);
+   }
    const manifest=await page.request.get('https://djolatuns.github.io/manifest.webmanifest?smoke='+Date.now());
    const data=await manifest.json();
    if(data.name!=='DJ Olatuns App') throw new Error('Incorrect PWA manifest name');
