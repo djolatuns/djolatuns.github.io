@@ -3,11 +3,13 @@ const SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';
 const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 let cloudUser=null,cloudProfile=null,coverSelected=null,profileFileSelected=null;
 let isOlatunsAdmin=false,cloudPosts=[],cloudLikeIds=new Set(),selectedCommunityFile=null;
+function authCaptchaToken(form){const token=form?.querySelector('input[name="cf-turnstile-response"]')?.value||'';if(!token)throw new Error('Please complete the Cloudflare security check first.');return token}
+function resetAuthCaptcha(form){if(window.turnstile&&form){const widget=form.querySelector('.cf-turnstile');if(widget){try{window.turnstile.reset(widget)}catch(_){}}}}
 function authMsg(t){document.getElementById('authMessage').textContent=t||''}
 function showLogin(){document.getElementById('loginForm').style.display='block';document.getElementById('signupForm').style.display='none';document.getElementById('recoveryForm').style.display='none';document.getElementById('authTitle').textContent='Welcome back.'}
 function showSignup(){document.getElementById('loginForm').style.display='none';document.getElementById('signupForm').style.display='block';document.getElementById('recoveryForm').style.display='none';document.getElementById('authTitle').textContent='Join Olatuns.';authMsg('')}
 
-document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const identity=document.getElementById('loginIdentity').value.trim(),password=document.getElementById('loginPassword').value;authMsg('Signing in…');let email=identity;if(!identity.includes('@')){authMsg('Please sign in using your email address. Username is your public handle.');return}const {error}=await cloud.auth.signInWithPassword({email,password});if(error){authMsg(error.message);return}authMsg('Signed in.')}
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const identity=document.getElementById('loginIdentity').value.trim(),password=document.getElementById('loginPassword').value;authMsg('Signing in…');let email=identity;if(!identity.includes('@')){authMsg('Please sign in using your email address. Username is your public handle.');return}const {error}=await cloud.auth.signInWithPassword({email,password,options:{captchaToken:authCaptchaToken(document.getElementById('loginForm'))}});if(error){authMsg(error.message);return}authMsg('Signed in.')}
 );
 document.getElementById('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -24,7 +26,7 @@ document.getElementById('signupForm').addEventListener('submit',async e=>{
  button.disabled=true;button.textContent='Please wait…';authMsg('Connecting securely…');
  let timeoutId=null,finished=false;
  try{
-  const request=cloud.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name,username}}});
+  const request=cloud.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name,username},captchaToken:authCaptchaToken(form)}});
   const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>{if(!finished)reject(new Error('SIGNUP_TIMEOUT'))},10000)});
   const result=await Promise.race([request,timeout]);finished=true;clearTimeout(timeoutId);
   const {data,error}=result;
@@ -43,7 +45,7 @@ document.getElementById('signupForm').addEventListener('submit',async e=>{
  }
 });
 document.getElementById('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const p=document.getElementById('recoveryPassword').value,confirm=document.getElementById('recoveryConfirm').value;if(p.length<8){authMsg('Password must be at least 8 characters.');return}if(p!==confirm){authMsg('Passwords do not match.');return}authMsg('Updating password…');const {error}=await cloud.auth.updateUser({password:p});if(error){authMsg(error.message);return}authMsg('Password updated. You can now sign in.');await cloud.auth.signOut();showLogin()});
-async function forgotPassword(){const identity=document.getElementById('loginIdentity').value.trim();if(!identity.includes('@')){authMsg('Enter your email address first, then choose Forgot password.');return}authMsg('Sending reset email…');const {error}=await cloud.auth.resetPasswordForEmail(identity,{redirectTo:location.origin+location.pathname});authMsg(error?error.message:'If an account exists for that email, a password reset email has been sent.')}
+async function forgotPassword(){const identity=document.getElementById('loginIdentity').value.trim();if(!identity.includes('@')){authMsg('Enter your email address first, then choose Forgot password.');return}authMsg('Sending reset email…');const {error}=await cloud.auth.resetPasswordForEmail(identity,{redirectTo:location.origin+location.pathname,captchaToken:authCaptchaToken(document.getElementById('loginForm'))});authMsg(error?error.message:'If an account exists for that email, a password reset email has been sent.')}
 function resetCloudProfile(){
  cloudProfile=null;
  user={name:'',username:'',bio:'',photo:'',cover:''};
