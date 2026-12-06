@@ -59,7 +59,7 @@ async function verifyMfa(){
    const removed=await cloud.auth.mfa.unenroll({factorId:stale.id});
    if(removed.error)throw new Error('An unfinished authenticator setup must be cleared before a new one can be created: '+removed.error.message);
   }
-  const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator'});if(enrolled.error)throw enrolled.error;
+  const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator '+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)});if(enrolled.error)throw enrolled.error;
   factor=enrolled.data;
   const secret=factor.totp?.secret;
   if(!secret)throw new Error('Authenticator setup could not be started. Please try again.');
