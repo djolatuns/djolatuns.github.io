@@ -140,7 +140,7 @@ $('uploadPinForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('uploadPinSubmit');btn.disabled=true;msg('authStatus','Verifying your PIN securely…');
  try{
   const status=await adminPinCall('status'),pin=$('uploadPin').value;
-  if(!/^\\d{8}$/.test(pin))throw new Error('Enter exactly 8 digits.');
+  if(!/^[0-9]{8}$/.test(pin))throw new Error('Enter exactly 8 digits.');
   let result;
   if(!status.configured){if(pin!==$('uploadPinConfirm').value)throw new Error('The PIN entries do not match.');result=await adminPinCall('setup',{pin})}
   else result=await adminPinCall('verify',{pin});
