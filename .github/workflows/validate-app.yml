@@ -84,6 +84,10 @@ jobs:
           if(!cloud.includes('video/webm')||!cloud.includes('postvideo')) throw Error('Community video upload or playback is missing.');
           const booking=fs.readFileSync('booking.html','utf8');
           const admin=fs.readFileSync('admin.html','utf8');
+          const adminUpload=fs.readFileSync('admin-upload.html','utf8');
+          if(!admin.includes('adminPinCall')||!admin.includes('pinForm')||!admin.includes('changePinForm')||admin.includes('mfa.')||!admin.includes("functions/v1/admin-pin")) throw Error('Admin Control Centre PIN security is missing or MFA remains.');
+          if(!adminUpload.includes('adminPinCall')||!adminUpload.includes('uploadPinForm')||adminUpload.includes('mfa.')) throw Error('Mixtape Studio PIN security is missing or MFA remains.');
+
           if(!booking.includes("action:'booking-created'")||!admin.includes("from('booking_requests')")) throw Error('Booking submission or admin management is incomplete.');
           const download=fs.readFileSync('download.html','utf8');
           if(!download.includes('downloads/DJ-Olatuns.apk')) throw Error('Direct APK download link is missing.');
