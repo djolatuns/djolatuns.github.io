@@ -55,7 +55,7 @@ body{background:#080808!important;color:#f5f5f5}
 #authCard .btn{width:100%}
 @media(max-width:650px){.upload-layout{grid-template-columns:1fr}.step{justify-content:center;flex-direction:column;text-align:center;gap:5px;padding:9px 4px}.step b{flex-basis:22px;height:22px}.admin-shell{padding-left:13px;padding-right:13px}.panel{padding:15px}.release-row{gap:9px}.release-row .danger{max-width:82px;white-space:normal;line-height:1.2}}
 </style></head><body><div class="admin-shell"><div class="admin-hero"><div class="topline"><span><a href="./">← Back to app</a> · <a href="admin.html">Booking dashboard ↗</a></span><button class="btn secondary" id="signout" type="button">Sign out</button></div><div class="eyebrow" style="margin-top:18px">OLATUNS · RESTRICTED</div><h1 style="font-size:38px">Mixtape Upload.</h1><p>Upload releases directly into the official mixtape library. Published releases become available to signed-in members.</p></div>
-<div id="authCard" class="panel"><h2>Administrator access</h2><p id="authStatus" class="status" aria-live="polite">Checking your DJ OLATUNS app sign-in…</p><a class="btn" href="./" style="display:inline-block;text-decoration:none;text-align:center">Sign in to the app</a></div>
+<div id="authCard" class="panel"><h2>Administrator access</h2><p id="authStatus" class="status" aria-live="polite">Checking your DJ OLATUNS app sign-in…</p><div id="uploadPinArea" hidden><form id="uploadPinForm"><div class="field"><label for="uploadPin">8-digit administrator PIN</label><input id="uploadPin" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required></div><div class="field" id="uploadPinConfirmWrap" hidden><label for="uploadPinConfirm">Confirm PIN</label><input id="uploadPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off"></div><button class="btn" id="uploadPinSubmit" type="submit">Unlock studio</button></form></div><a class="btn" id="appSignInLink" href="./" style="display:inline-block;text-decoration:none;text-align:center">Sign in to the app</a></div>
 <section id="uploadSection" style="display:none">
 <div class="upload-heading"><div><h2>Upload a mixtape</h2><span>Share your latest mix with the Olatuns community</span></div><span>ADMIN STUDIO</span></div>
 <div class="step-strip"><div class="step active"><b>1</b><span>Select audio</span></div><div class="step active"><b>2</b><span>Add details</span></div><div class="step active"><b>3</b><span>Publish</span></div></div>
@@ -95,44 +95,27 @@ body{background:#080808!important;color:#f5f5f5}
 <div class="section"><h2>Your mixtape library</h2><p class="hint">Manage published releases and drafts, including deleting releases you no longer need.</p><div id="releaseList">Loading releases…</div></div>
 </section></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script><script>
 const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co',SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let db=cloud,adminPinToken=null;
+async function adminPinCall(action,fields={}){
+ const {data,error}=await cloud.auth.getSession();if(error||!data.session)throw new Error('Please sign in again.');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/admin-pin',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action,...fields})});
+ const payload=await response.json().catch(()=>({error:'Security service returned an invalid response.'}));
+ if(!response.ok)throw new Error(payload.error||'Administrator PIN verification failed.');
+ return payload;
+}
+function activateAdminPin(token){
+ adminPinToken=token;
+ return cloud.auth.getSession().then(({data})=>{
+  if(!data.session)throw new Error('Your sign-in session expired. Sign in again.');
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{'Authorization':'Bearer '+data.session.access_token,'x-admin-pin-session':token}}});
+ });
+}
+
 let user=null,isAdmin=false,coverFile=null,activeTusUpload=null,activeTusReject=null,cancelUploadRequested=false;const $=id=>document.getElementById(id);function msg(id,s){$(id).textContent=s||''}function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const OFFICIAL_ADMIN_EMAIL='ismailtaiw201@gmail.com';
 
-async function requireAdminMfa(){
- const aal=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
- if(aal.error)throw aal.error;
- if(aal.data?.currentLevel==='aal2')return true;
- const listed=await cloud.auth.mfa.listFactors();
- if(listed.error)throw listed.error;
- const factors=listed.data?.totp||[];
- let factor=factors.find(x=>x.status==='verified'),code;
- if(!factor){
-  for(const stale of factors.filter(x=>x.status==='unverified')){
-   const removed=await cloud.auth.mfa.unenroll({factorId:stale.id});
-   if(removed.error)throw new Error('An unfinished authenticator setup must be cleared first: '+removed.error.message);
-  }
-  const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator '+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)});
-  if(enrolled.error)throw enrolled.error;
-  factor=enrolled.data;
-  const secret=factor.totp?.secret;
-  if(!secret)throw new Error('Authenticator setup could not be started. Please try again.');
-  code=prompt('Set up your administrator authenticator. Add a TOTP account in Google Authenticator, Microsoft Authenticator or 2FAS using this secret key:\\n\\n'+secret+'\\n\\nAccount: DJ OLATUNS Admin\\n\\nEnter the 6-digit code shown by your authenticator.');
-  if(!code){await cloud.auth.mfa.unenroll({factorId:factor.id});throw new Error('Authenticator setup cancelled.');}
- }else{
-  code=prompt('Enter the current 6-digit code from your DJ OLATUNS administrator authenticator.');
-  if(!code)throw new Error('Administrator verification cancelled.');
- }
- const challenge=await cloud.auth.mfa.challenge({factorId:factor.id});
- if(challenge.error)throw challenge.error;
- const verified=await cloud.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:String(code).replace(/\\s/g,'')});
- if(verified.error)throw verified.error;
- const confirmed=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
- if(confirmed.error||confirmed.data?.currentLevel!=='aal2')throw new Error('Second-factor verification was not completed.');
- return true;
-}
-
 let authCheckInProgress=false,idleTimer=null,hiddenAt=null;
-function showAdminLocked(message){user=null;isAdmin=false;if(idleTimer)clearTimeout(idleTimer);$('authCard').style.display='block';$('uploadSection').style.display='none';$('signout').style.display='none';msg('authStatus',message)}
+function showAdminLocked(message){user=null;isAdmin=false;adminPinToken=null;db=cloud;$('uploadPinArea').hidden=true;$('appSignInLink').hidden=false;if(idleTimer)clearTimeout(idleTimer);$('authCard').style.display='block';$('uploadSection').style.display='none';$('signout').style.display='none';msg('authStatus',message)}
 function resetUploadIdleTimer(){
  if(idleTimer)clearTimeout(idleTimer);
  idleTimer=setTimeout(async()=>{await cloud.auth.signOut();showAdminLocked('For your protection, the administrator session was locked after 15 minutes of inactivity. Sign in again.');},15*60*1000);
@@ -140,24 +123,35 @@ function resetUploadIdleTimer(){
 async function checkSession(session){
  if(authCheckInProgress)return;authCheckInProgress=true;
  try{
-  const current=session||(await cloud.auth.getSession()).data?.session;
-  const signedInUser=current?.user;
-  if(!signedInUser){showAdminLocked('You are not signed in to the DJ OLATUNS app. Sign in with your official account, then return here.');return}
-  if(String(signedInUser.email||'').toLowerCase()!==OFFICIAL_ADMIN_EMAIL){showAdminLocked('This page is reserved for the official DJ OLATUNS administrator account. Sign out and sign in to the app with the official email.');return}
+  const current=session||(await cloud.auth.getSession()).data?.session,signedInUser=current?.user;
+  if(!signedInUser){showAdminLocked('Sign in to the DJ OLATUNS app with your official administrator account, then return here.');return}
+  if(String(signedInUser.email||'').toLowerCase()!==OFFICIAL_ADMIN_EMAIL){showAdminLocked('This page is reserved for the official DJ OLATUNS administrator account.');return}
   user=signedInUser;
-  const marker=await cloud.from('admin_users').select('user_id').eq('user_id',signedInUser.id).maybeSingle();
-  if(marker.error||!marker.data){showAdminLocked('This account is not authorised on the DJ OLATUNS administrator allow-list.');return}
-  msg('authStatus','Verifying your administrator authenticator…');
-  await requireAdminMfa();
-  const aal=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(aal.error||aal.data?.currentLevel!=='aal2')throw new Error('Administrator verification is incomplete.');
-  isAdmin=true;$('authCard').style.display='none';$('uploadSection').style.display='block';$('signout').style.display='inline-flex';resetUploadIdleTimer();await loadReleases();
- }catch(err){showAdminLocked('Could not verify your app session: '+(err?.message||err)+'. Open the app, sign in again, then return.')}
+  const marker=await db.from('admin_users').select('user_id').eq('user_id',signedInUser.id).maybeSingle();
+  if(marker.error||!marker.data){showAdminLocked('This account is not authorised on the administrator allow-list.');return}
+  const status=await adminPinCall('status');
+  $('appSignInLink').hidden=true;$('uploadPinArea').hidden=false;$('uploadPinConfirmWrap').hidden=status.configured;
+  $('uploadPinSubmit').textContent=status.configured?'Unlock studio':'Create administrator PIN';
+  msg('authStatus',status.configured?'Enter your 8-digit administrator PIN to unlock the mixtape studio.':'Create your permanent 8-digit administrator PIN. This PIN also unlocks the Control Centre.');
+ }catch(err){showAdminLocked('Could not prepare administrator security: '+(err?.message||err)+'. Please sign in again.')}
  finally{authCheckInProgress=false}
 }
+$('uploadPinForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('uploadPinSubmit');btn.disabled=true;msg('authStatus','Verifying your PIN securely…');
+ try{
+  const status=await adminPinCall('status'),pin=$('uploadPin').value;
+  if(!/^\\d{8}$/.test(pin))throw new Error('Enter exactly 8 digits.');
+  let result;
+  if(!status.configured){if(pin!==$('uploadPinConfirm').value)throw new Error('The PIN entries do not match.');result=await adminPinCall('setup',{pin})}
+  else result=await adminPinCall('verify',{pin});
+  if(!result.token)throw new Error('The security service did not create an administrator session.');
+  await activateAdminPin(result.token);isAdmin=true;$('authCard').style.display='none';$('uploadSection').style.display='block';$('signout').style.display='inline-flex';resetUploadIdleTimer();await loadReleases();
+ }catch(err){msg('authStatus',err.message||'PIN verification failed.');$('uploadPin').value='';$('uploadPin').focus()}
+ finally{btn.disabled=false}
+});
 ['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(isAdmin)resetUploadIdleTimer()},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}if(isAdmin&&hiddenAt&&Date.now()-hiddenAt>=15*60*1000){cloud.auth.signOut().then(()=>showAdminLocked('For your protection, the administrator session was locked after 15 minutes away. Sign in again.'));}else if(isAdmin)resetUploadIdleTimer();hiddenAt=null});
-cloud.auth.onAuthStateChange((event,session)=>{Promise.resolve().then(()=>checkSession(session))});
+cloud.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'||event==='INITIAL_SESSION')Promise.resolve().then(()=>checkSession(session));else if(event==='SIGNED_OUT')showAdminLocked('Signed out securely.')});
 Promise.resolve().then(()=>checkSession(null));
 $('signout').addEventListener('click',async()=>{await cloud.auth.signOut();showAdminLocked('Signed out. Sign in to the DJ OLATUNS app with the official administrator email to unlock this page.');});
 $('audio').addEventListener('change',e=>{const f=e.target.files?.[0];$('audioInfo').textContent=f?f.name:'';$('audioSize').textContent=f?(f.size/1024/1024).toFixed(1)+' MB':'';$('audioChip').classList.toggle('show',!!f)});
@@ -237,7 +231,7 @@ $('uploadForm').addEventListener('submit',async e=>{
   if(cancelUploadRequested)throw new Error('UPLOAD_CANCELLED');
   $('cancelUpload').style.display='none';
   msg('uploadStatus','Saving mixtape details…');
-  const {error}=await cloud.from('olatuns_mixtapes').insert({
+  const {error}=await db.from('olatuns_mixtapes').insert({
    title,description,cover_path:coverPath,audio_path:audioPath,
    published:$('publish').checked,created_by:user.id
   });
@@ -254,8 +248,8 @@ $('uploadForm').addEventListener('submit',async e=>{
   await loadReleases();
  }catch(err){
   const detail=String(err?.message||err||'Unknown upload error');
-  if(audioUploaded&&audioPath){await cloud.storage.from('olatuns-mixtapes').remove([audioPath]);if(audioResumeKey)localStorage.removeItem(audioResumeKey)}
-  if(coverUploaded&&coverPath){await cloud.storage.from('olatuns-mixtapes').remove([coverPath]);if(coverResumeKey)localStorage.removeItem(coverResumeKey)}
+  if(audioUploaded&&audioPath){await db.storage.from('olatuns-mixtapes').remove([audioPath]);if(audioResumeKey)localStorage.removeItem(audioResumeKey)}
+  if(coverUploaded&&coverPath){await db.storage.from('olatuns-mixtapes').remove([coverPath]);if(coverResumeKey)localStorage.removeItem(coverResumeKey)}
   const lower=detail.toLowerCase();
   if(lower.includes('upload_cancelled')){
    msg('uploadStatus','Upload cancelled. Any completed temporary files were removed; your form is ready to try again.');
@@ -268,6 +262,6 @@ $('uploadForm').addEventListener('submit',async e=>{
   }
  }finally{activeTusUpload=null;activeTusReject=null;$('cancelUpload').style.display='none';$('cancelUpload').disabled=false;button.disabled=false}
 });
-async function loadReleases(){if(!isAdmin)return;const el=$('releaseList');const {data,error}=await cloud.from('olatuns_mixtapes').select('id,title,description,cover_path,published,play_count,created_at').order('created_at',{ascending:false});if(error){el.textContent='Unable to load library: '+error.message;return}if(!data?.length){el.innerHTML='<div class="card">No uploaded mixtapes yet.</div>';return}const coverPaths=data.filter(x=>x.cover_path).map(x=>x.cover_path);let urls=new Map();if(coverPaths.length){const {data:signed}=await cloud.storage.from('olatuns-mixtapes').createSignedUrls(coverPaths,3600);(signed||[]).forEach((x,i)=>{if(x.signedUrl)urls.set(coverPaths[i],x.signedUrl)})}const {data:follows}=await cloud.from('olatuns_mixtape_follows').select('mixtape_id');const counts={};(follows||[]).forEach(x=>counts[x.mixtape_id]=(counts[x.mixtape_id]||0)+1);el.innerHTML=data.map(m=>'<div class="release-row">'+(urls.get(m.cover_path)?'<img src="'+esc(urls.get(m.cover_path))+'" alt="Artwork">':'<div class="cover-placeholder">♫</div>')+'<div class="details"><h3>'+esc(m.title)+'</h3><p>'+esc(m.published?'Published':'Draft')+' · '+Number(m.play_count||0).toLocaleString()+' plays · '+(counts[m.id]||0)+' follows</p><p>'+esc(m.description||'')+'</p></div><button class="btn danger" onclick="deleteRelease(\''+m.id+'\')">Delete permanently</button></div>').join('')}
-async function deleteRelease(id){if(!isAdmin||!confirm('Delete this mixtape?'))return;const {data,error}=await cloud.from('olatuns_mixtapes').select('audio_path,cover_path').eq('id',id).maybeSingle();if(error||!data){msg('uploadStatus','Could not fetch mixtape files.');return}const paths=[data.audio_path,data.cover_path].filter(Boolean);if(paths.length){const {error:storageError}=await cloud.storage.from('olatuns-mixtapes').remove(paths);if(storageError){msg('uploadStatus','File deletion failed: '+storageError.message);return}}const {error:deleteError}=await cloud.from('olatuns_mixtapes').delete().eq('id',id);if(deleteError){msg('uploadStatus','Delete failed: '+deleteError.message);return}msg('uploadStatus','Mixtape deleted.');await loadReleases()}
+async function loadReleases(){if(!isAdmin)return;const el=$('releaseList');const {data,error}=await db.from('olatuns_mixtapes').select('id,title,description,cover_path,published,play_count,created_at').order('created_at',{ascending:false});if(error){el.textContent='Unable to load library: '+error.message;return}if(!data?.length){el.innerHTML='<div class="card">No uploaded mixtapes yet.</div>';return}const coverPaths=data.filter(x=>x.cover_path).map(x=>x.cover_path);let urls=new Map();if(coverPaths.length){const {data:signed}=await db.storage.from('olatuns-mixtapes').createSignedUrls(coverPaths,3600);(signed||[]).forEach((x,i)=>{if(x.signedUrl)urls.set(coverPaths[i],x.signedUrl)})}const {data:follows}=await db.from('olatuns_mixtape_follows').select('mixtape_id');const counts={};(follows||[]).forEach(x=>counts[x.mixtape_id]=(counts[x.mixtape_id]||0)+1);el.innerHTML=data.map(m=>'<div class="release-row">'+(urls.get(m.cover_path)?'<img src="'+esc(urls.get(m.cover_path))+'" alt="Artwork">':'<div class="cover-placeholder">♫</div>')+'<div class="details"><h3>'+esc(m.title)+'</h3><p>'+esc(m.published?'Published':'Draft')+' · '+Number(m.play_count||0).toLocaleString()+' plays · '+(counts[m.id]||0)+' follows</p><p>'+esc(m.description||'')+'</p></div><button class="btn danger" onclick="deleteRelease(\''+m.id+'\')">Delete permanently</button></div>').join('')}
+async function deleteRelease(id){if(!isAdmin||!confirm('Delete this mixtape?'))return;const {data,error}=await db.from('olatuns_mixtapes').select('audio_path,cover_path').eq('id',id).maybeSingle();if(error||!data){msg('uploadStatus','Could not fetch mixtape files.');return}const paths=[data.audio_path,data.cover_path].filter(Boolean);if(paths.length){const {error:storageError}=await db.storage.from('olatuns-mixtapes').remove(paths);if(storageError){msg('uploadStatus','File deletion failed: '+storageError.message);return}}const {error:deleteError}=await db.from('olatuns_mixtapes').delete().eq('id',id);if(deleteError){msg('uploadStatus','Delete failed: '+deleteError.message);return}msg('uploadStatus','Mixtape deleted.');await loadReleases()}
 </script></body></html>
