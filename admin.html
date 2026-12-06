@@ -5,129 +5,157 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <meta name="robots" content="noindex,nofollow">
-<title>DJ Olatuns · Admin Dashboard</title>
+<title>DJ OLATUNS · Administrator Control Centre</title>
 <style>
-:root{--bg:#080808;--panel:#141414;--gold:#d6b257;--text:#f5f2ea;--muted:#aaa49a;--line:#30291d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(100% - 28px,920px);margin:auto;padding:22px 0 48px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:10px;align-items:center;font-weight:900;letter-spacing:1px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#f0d278,#9c6b13);color:#111}.top a{color:var(--gold);text-decoration:none;font-size:13px}
-.hero,.panel,.booking{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#19150e,#101010 65%);padding:18px;margin-top:16px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(32px,7vw,48px);margin:10px 0}.muted,.small{color:var(--muted);font-size:12px;line-height:1.6}
-.field{margin:12px 0}.field label{display:block;font-size:13px;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;background:#090909;color:#fff;border:1px solid #3b352b;border-radius:10px;padding:11px;font:inherit}.field textarea{min-height:84px;resize:vertical}
-.btn{border:0;border-radius:10px;background:var(--gold);color:#111;font-weight:900;padding:11px 14px;cursor:pointer}.btn.secondary{background:#262626;color:#eee;border:1px solid #3b3b3b}.btn:disabled{opacity:.55}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.status{color:var(--gold);font-size:13px;min-height:20px;margin-top:9px}.booking{background:var(--panel)}.booking-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.booking h3{margin:0 0 6px}.chip{display:inline-block;border:1px solid #55401d;border-radius:20px;padding:4px 9px;color:var(--gold);font-size:11px}.details{white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d0c8;font-size:13px;line-height:1.6}.contact a{color:var(--gold);text-decoration:none}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{border:1px solid var(--line);background:#111;border-radius:13px;padding:12px}.stat b{display:block;font-size:22px;color:var(--gold)}.empty{text-align:center;padding:28px;color:var(--muted)}
-@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.hero,.panel,.booking{padding:15px}}
+:root{color-scheme:dark;--bg:#080808;--panel:#121212;--panel2:#18150e;--gold:#d9b65b;--gold2:#f0d486;--text:#f5f2ea;--muted:#a6a096;--line:#30291d;--red:#e38b82;--green:#a8d5a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -20%,#30230d 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{width:min(1220px,100% - 28px);margin:auto;padding:20px 0 54px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1.2px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#f5d77d,#94660f);color:#111;font-weight:1000}.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.top a{color:var(--gold);text-decoration:none}.hero{margin:20px 0 16px;padding:24px;border:1px solid #51401f;border-radius:20px;background:linear-gradient(120deg,#211a0d,#111 70%)}.eyebrow{color:var(--gold);font-size:10px;font-weight:850;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(28px,6vw,43px);line-height:1.1;margin:8px 0}.muted,.hint{color:var(--muted)}.hero p{margin:0;max-width:720px}.btn{border:1px solid transparent;border-radius:10px;background:var(--gold);color:#151108;font-weight:850;padding:10px 14px}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#242424;color:#eee;border-color:#3a3a3a}.btn.danger{background:#321c19;color:#ffc2b9;border-color:#61332d}.btn:disabled{opacity:.55;cursor:not-allowed}.login{max-width:480px;margin:35px auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.field{margin:12px 0}.field label{display:block;margin-bottom:6px;font-size:12px;font-weight:750}.field input,.field textarea,.field select,.search{width:100%;background:#090909;color:#fff;border:1px solid #39342b;border-radius:10px;padding:11px;outline:none}.field textarea{min-height:90px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:var(--gold)}.status{min-height:20px;margin-top:10px;color:var(--gold);font-size:12px}.nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}.nav button{flex:0 0 auto;background:#151515;color:#d7d2c7;border:1px solid #302d27;border-radius:11px;padding:9px 12px;font-size:12px;font-weight:750}.nav button.active{background:#302714;border-color:#8a6c2f;color:#ffe5a4}.section{display:none}.section.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:14px 0}.section-head h2{font-size:22px;margin:0}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat,.panel,.record{background:linear-gradient(145deg,#171717,#101010);border:1px solid var(--line);border-radius:15px;padding:15px}.stat b{display:block;font-size:27px;color:var(--gold2);line-height:1.2}.stat span{font-size:11px;color:var(--muted)}.panel{margin:12px 0}.panel h3{margin:0 0 7px;font-size:16px}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:650px;background:#101010}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #292929;vertical-align:top;font-size:12px}th{color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:.8px;background:#17140e}tr:last-child td{border-bottom:0}.pill{display:inline-block;border:1px solid #51401f;border-radius:30px;padding:3px 8px;color:var(--gold2);font-size:10px;white-space:nowrap}.pill.green{color:var(--green);border-color:#315438}.pill.red{color:var(--red);border-color:#62352e}.record{margin:10px 0}.record-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.record h3{font-size:15px;margin:0}.record p{margin:7px 0;color:#d5d0c6;overflow-wrap:anywhere}.record .muted{font-size:11px}.record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.record-actions select{background:#090909;color:white;border:1px solid #39342b;border-radius:9px;padding:9px}.inline-form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.inline-form .wide{grid-column:1/-1}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #3a3327;border-radius:13px;margin-top:12px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.toolbar .search{max-width:280px}.foot{margin-top:24px;color:#777;font-size:11px;text-align:center}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:18px}.inline-form{grid-template-columns:1fr}.inline-form .wide{grid-column:auto}.shell{width:min(100% - 22px,1220px)}}
+@media(max-width:390px){.cards{grid-template-columns:1fr 1fr}.stat{padding:12px}.stat b{font-size:23px}}
 </style>
 </head>
 <body>
-<main class="wrap">
-<div class="top"><div class="brand"><div class="logo">DJ</div><div>DJ OLATUNS · ADMIN</div></div><div class="actions"><a href="./">Open app</a><a href="admin-upload.html">Mixtape upload ↗</a><button class="btn secondary" id="signOut" type="button" style="display:none">Sign out</button></div></div>
-<section class="hero"><div class="eyebrow">Private control room</div><h1>Booking dashboard.</h1><p class="muted">Review customer requests, update booking status and keep event details organised. Access is controlled by the Supabase administrator list.</p></section>
-<section class="panel" id="loginPanel"><h2>Administrator sign in</h2><form id="loginForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div><button class="btn" type="submit">Sign in</button></form><div class="status" id="authStatus" role="status" aria-live="polite"></div></section>
-<section id="dashboard" style="display:none">
-<div class="grid" id="summary"><div class="stat"><b id="totalCount">0</b><span class="small">Total requests</span></div><div class="stat"><b id="newCount">0</b><span class="small">New requests</span></div><div class="stat"><b id="confirmedCount">0</b><span class="small">Confirmed</span></div></div>
-<div class="actions"><button class="btn" id="refreshBookings" type="button">Refresh requests</button><span class="small" id="lastUpdated"></span></div>
-<div id="bookingList"><div class="empty">Loading booking requests…</div></div>
+<main class="shell">
+<header class="top"><div class="brand"><div class="logo">DJ</div><div>DJ OLATUNS <span style="color:var(--gold)">· CONTROL CENTRE</span></div></div><div class="top-actions"><a href="./">Open app ↗</a><a href="admin-upload.html">Mixtape studio ↗</a><button class="btn secondary" id="signOut" hidden>Sign out</button></div></header>
+<section class="hero"><div class="eyebrow">Restricted administrator area</div><h1>Command your platform.</h1><p class="muted">A secure control room for members, bookings, community moderation, announcements, support and platform activity.</p></section>
+<section class="login" id="loginPanel"><h2 style="margin:0 0 5px">Administrator sign in</h2><p class="muted" style="font-size:12px">Use the official DJ OLATUNS account. A verified authenticator is required.</p><form id="loginForm"><div class="field"><label for="email">Official email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Sign in securely</button></form><div class="status" id="authStatus" role="status" aria-live="polite"></div></section>
+<section id="app" hidden>
+<nav class="nav" aria-label="Administrator sections">
+<button class="active" data-tab="overview">Overview</button><button data-tab="members">Members</button><button data-tab="bookings">Bookings</button><button data-tab="community">Community review</button><button data-tab="announcements">Announcements</button><button data-tab="support">Support</button><button data-tab="payments">Payments</button><button data-tab="activity">Activity log</button>
+</nav>
+<section class="section active" id="overview"><div class="section-head"><div><div class="eyebrow">Platform snapshot</div><h2>Overview</h2></div><button class="btn secondary" data-refresh="overview">Refresh overview</button></div><div class="cards" id="stats"><div class="stat"><b>—</b><span>Members</span></div><div class="stat"><b>—</b><span>Bookings</span></div><div class="stat"><b>—</b><span>Pending posts</span></div><div class="stat"><b>—</b><span>Published mixes</span></div><div class="stat"><b>—</b><span>Active memberships</span></div><div class="stat"><b>—</b><span>Open support cases</span></div><div class="stat"><b>—</b><span>Transactions</span></div><div class="stat"><b>—</b><span>Announcements</span></div></div><div class="panel"><h3>Quick actions</h3><div class="toolbar"><button class="btn" data-go="bookings">Review bookings</button><button class="btn secondary" data-go="community">Review community posts</button><button class="btn secondary" data-go="announcements">Publish an announcement</button><a class="btn secondary" href="admin-upload.html" style="text-decoration:none">Open mixtape studio</a></div><p class="hint" style="font-size:11px;margin-bottom:0">Security: administrator access is verified against the database and requires Supabase MFA (AAL2). This page automatically signs out after 15 minutes without activity.</p></div><div class="status" id="overviewStatus"></div></section>
+<section class="section" id="members"><div class="section-head"><div><div class="eyebrow">Registered accounts</div><h2>Member directory</h2></div><div class="toolbar"><input class="search" id="memberSearch" placeholder="Search names or usernames"><button class="btn secondary" data-refresh="members">Refresh</button></div></div><p class="hint">Directory information and membership status. Account suspension or deletion is intentionally not offered from this browser-only page.</p><div id="memberList"></div></section>
+<section class="section" id="bookings"><div class="section-head"><div><div class="eyebrow">DJ booking requests</div><h2>Bookings</h2></div><button class="btn secondary" data-refresh="bookings">Refresh requests</button></div><div id="bookingList"></div></section>
+<section class="section" id="community"><div class="section-head"><div><div class="eyebrow">Content moderation</div><h2>Community review</h2></div><div class="toolbar"><select id="communityFilter" class="search"><option value="pending">Pending review</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="all">All posts</option></select><button class="btn secondary" data-refresh="community">Refresh</button></div></div><div id="communityList"></div></section>
+<section class="section" id="announcements"><div class="section-head"><div><div class="eyebrow">Member communications</div><h2>Announcements</h2></div><button class="btn secondary" data-refresh="announcements">Refresh</button></div><div class="panel"><h3>Create announcement</h3><form id="announcementForm" class="inline-form"><div class="field"><label for="noticeTitle">Title</label><input id="noticeTitle" maxlength="120" required></div><div class="field"><label for="noticePublished">Publication</label><select id="noticePublished"><option value="true">Publish immediately</option><option value="false">Save as draft</option></select></div><div class="field wide"><label for="noticeMessage">Message</label><textarea id="noticeMessage" maxlength="2000" required></textarea></div><div class="wide"><button class="btn" type="submit">Save announcement</button></div></form><div class="status" id="noticeStatus"></div></div><div id="noticeList"></div></section>
+<section class="section" id="support"><div class="section-head"><div><div class="eyebrow">Member assistance</div><h2>Support requests</h2></div><button class="btn secondary" data-refresh="support">Refresh</button></div><div id="supportList"></div></section>
+<section class="section" id="payments"><div class="section-head"><div><div class="eyebrow">Financial records</div><h2>Payment transactions</h2></div><button class="btn secondary" data-refresh="payments">Refresh</button></div><p class="hint">Read-only transaction records. Payment status is not manually editable here.</p><div id="paymentList"></div></section>
+<section class="section" id="activity"><div class="section-head"><div><div class="eyebrow">Security and audit trail</div><h2>Administrator activity</h2></div><button class="btn secondary" data-refresh="activity">Refresh</button></div><div id="activityList"></div></section>
 </section>
-<section class="panel" id="deniedPanel" style="display:none"><h2>Administrator access required</h2><p class="muted">This account is not authorised to manage DJ Olatuns bookings.</p><button class="btn secondary" id="deniedSignOut" type="button">Sign out</button></section>
-<div class="status" id="pageStatus" role="status" aria-live="polite"></div>
+<div class="status" id="globalStatus" role="status" aria-live="polite"></div><div class="foot">DJ OLATUNS · Private administrator workspace · Never share your authenticator secret or verification codes.</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script>
 <script>
+'use strict';
 const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co';
 const SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';
-const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const OFFICIAL_ADMIN_EMAIL='ismailtaiw201@gmail.com';
+const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-const statuses=['new','contacted','quoted','confirmed','completed','declined'];
-
-async function requireAdminMfa(){
- const aal=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
- if(aal.error)throw aal.error;
- if(aal.data?.currentLevel==='aal2')return true;
- const listed=await cloud.auth.mfa.listFactors();
- if(listed.error)throw listed.error;
- let factor=(listed.data?.totp||[]).find(x=>x.status==='verified');
+let currentUser=null,isAdmin=false,busy=false,idleTimer=null,hiddenAt=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=v=>v?new Date(v).toLocaleString():'—';
+const money=(v,c='NGN')=>new Intl.NumberFormat('en-NG',{style:'currency',currency:c,maximumFractionDigits:2}).format(Number(v||0)/100);
+function setStatus(id,msg){const el=$(id);if(el)el.textContent=msg||''}
+function lockPage(message){isAdmin=false;currentUser=null;$('app').hidden=true;$('loginPanel').hidden=false;$('signOut').hidden=true;setStatus('authStatus',message||'Administrator session locked. Sign in again.');if(idleTimer)clearTimeout(idleTimer)}
+async function verifyMfa(){
+ const level=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();if(level.error)throw level.error;
+ if(level.data?.currentLevel==='aal2')return true;
+ const listed=await cloud.auth.mfa.listFactors();if(listed.error)throw listed.error;
+ let factor=(listed.data?.totp||[]).find(f=>f.status==='verified');
+ let code;
  if(!factor){
-  const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator'});
-  if(enrolled.error)throw enrolled.error;
-  const secret=enrolled.data?.totp?.secret;
-  const uri=enrolled.data?.totp?.uri;
-  const code=prompt('Set up your administrator authenticator. Add a new TOTP account in Google Authenticator, Microsoft Authenticator or 2FAS using this secret key:\n\n'+secret+'\n\nAccount: DJ OLATUNS Admin\n\nEnter the 6-digit code shown by your authenticator to finish setup.');
-  if(!code){await cloud.auth.mfa.unenroll({factorId:enrolled.data.id});throw new Error('Authenticator setup cancelled.');}
-  const challenge=await cloud.auth.mfa.challenge({factorId:enrolled.data.id});
-  if(challenge.error)throw challenge.error;
-  const verified=await cloud.auth.mfa.verify({factorId:enrolled.data.id,challengeId:challenge.data.id,code:String(code).replace(/\s/g,'')});
-  if(verified.error)throw verified.error;
+  const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator'});if(enrolled.error)throw enrolled.error;
+  factor=enrolled.data;
+  const secret=factor.totp?.secret;
+  if(!secret)throw new Error('Authenticator setup could not be started. Please try again.');
+  code=prompt('Set up your administrator authenticator. Add a TOTP account in Google Authenticator, Microsoft Authenticator or 2FAS using this secret:\\n\\n'+secret+'\\n\\nAccount: DJ OLATUNS Admin\\n\\nEnter the 6-digit code generated by your authenticator.');
+  if(!code){await cloud.auth.mfa.unenroll({factorId:factor.id});throw new Error('Authenticator setup cancelled.');}
  }else{
-  const challenge=await cloud.auth.mfa.challenge({factorId:factor.id});
-  if(challenge.error)throw challenge.error;
-  const code=prompt('Enter the current 6-digit code from your DJ OLATUNS administrator authenticator.');
+  code=prompt('Enter the current 6-digit code from your DJ OLATUNS administrator authenticator.');
   if(!code)throw new Error('Administrator verification cancelled.');
-  const verified=await cloud.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:String(code).replace(/\s/g,'')});
-  if(verified.error)throw verified.error;
  }
- const confirmed=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
- if(confirmed.error||confirmed.data?.currentLevel!=='aal2')throw new Error('Second-factor verification was not completed.');
+ return await completeMfa(factor.id,code);
+}
+async function completeMfa(factorId,code){
+ if(!code)throw new Error('Administrator verification cancelled.');
+ const challenge=await cloud.auth.mfa.challenge({factorId});if(challenge.error)throw challenge.error;
+ const verified=await cloud.auth.mfa.verify({factorId,challengeId:challenge.data.id,code:String(code).replace(/\s/g,'')});if(verified.error)throw verified.error;
+ const level=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();if(level.error||level.data?.currentLevel!=='aal2')throw new Error('Second-factor verification did not complete. Please sign in again.');
  return true;
 }
-\nlet activeUserId=null,isAdmin=false,loading=false;
-function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function dateLabel(value){if(!value)return'Not specified';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString()}
-function showLogin(){ $('loginPanel').style.display='block';$('dashboard').style.display='none';$('deniedPanel').style.display='none';$('signOut').style.display='none' }
 async function checkSession(session){
- const user=session?.user||null;
- if(!user){activeUserId=null;isAdmin=false;showLogin();return}
- if(activeUserId===user.id&&isAdmin)return;
- activeUserId=user.id;
- $('authStatus').textContent='Checking administrator access…';
- const {data,error}=await cloud.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
- isAdmin=!!data&&!error;
- if(isAdmin){try{$('authStatus').textContent='Verifying your administrator authenticator…';await requireAdminMfa();}catch(mfaError){isAdmin=false;$('authStatus').textContent=mfaError?.message||'Administrator verification failed.';showLogin();return}}
- $('loginPanel').style.display='none';$('signOut').style.display='inline-block';
- if(!isAdmin){$('dashboard').style.display='none';$('deniedPanel').style.display='block';$('authStatus').textContent='';return}
- $('deniedPanel').style.display='none';$('dashboard').style.display='block';
- await loadBookings();
+ if(busy)return;busy=true;
+ try{
+  const s=session||(await cloud.auth.getSession()).data?.session;
+  const u=s?.user;
+  if(!u){lockPage('Sign in with the official administrator account to continue.');return}
+  if(String(u.email||'').toLowerCase()!==OFFICIAL_ADMIN_EMAIL){await cloud.auth.signOut();lockPage('This page is reserved for the official DJ OLATUNS administrator account.');return}
+  currentUser=u;setStatus('authStatus','Checking administrator permissions…');
+  const marker=await cloud.from('admin_users').select('user_id').eq('user_id',u.id).maybeSingle();
+  if(marker.error||!marker.data){await cloud.auth.signOut();lockPage('This account is not on the administrator allow-list.');return}
+  setStatus('authStatus','Verifying your authenticator…');await verifyMfa();
+  const fresh=await cloud.auth.getSession();
+  if(!fresh.data?.session){throw new Error('Your secure session could not be refreshed. Sign in again.')}
+  const finalLevel=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(finalLevel.error||finalLevel.data?.currentLevel!=='aal2')throw new Error('Administrator verification is incomplete.');
+  isAdmin=true;$('loginPanel').hidden=true;$('app').hidden=false;$('signOut').hidden=false;setStatus('authStatus','');startIdleTimer();await loadSection('overview');
+ }catch(err){await cloud.auth.signOut();lockPage('Access verification failed: '+(err?.message||'Please sign in again.'))}
+ finally{busy=false}
 }
-cloud.auth.onAuthStateChange((event,session)=>{
- const id=session?.user?.id||null;
- if(event==='TOKEN_REFRESHED'&&id===activeUserId)return;
- checkSession(session);
-});
-$('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();$('authStatus').textContent='Signing in…';
- const {error}=await cloud.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error)$('authStatus').textContent=error.message;
-});
-async function signOut(){await cloud.auth.signOut();activeUserId=null;isAdmin=false;showLogin();$('authStatus').textContent='Signed out.'}
-$('signOut').addEventListener('click',signOut);$('deniedSignOut').addEventListener('click',signOut);
+function startIdleTimer(){if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(async()=>{await cloud.auth.signOut();lockPage('For your protection, the administrator session was locked after 15 minutes of inactivity. Sign in again.');},15*60*1000)}
+['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(isAdmin)startIdleTimer()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}if(isAdmin&&hiddenAt&&Date.now()-hiddenAt>=15*60*1000){cloud.auth.signOut().then(()=>lockPage('For your protection, the administrator session was locked after 15 minutes away. Sign in again.'));}else if(isAdmin)startIdleTimer();hiddenAt=null});
+cloud.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){lockPage('Signed out.')}else if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='MFA_CHALLENGE_VERIFIED'){Promise.resolve().then(()=>checkSession(session))}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;setStatus('authStatus','Signing in…');const r=await cloud.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});b.disabled=false;if(r.error){setStatus('authStatus',r.error.message);return}await checkSession(r.data.session)});
+$('signOut').addEventListener('click',async()=>{await cloud.auth.signOut();lockPage('Signed out securely.')});
+function switchTab(name){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===name));loadSection(name)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.go)));
+document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',()=>loadSection(b.dataset.refresh)));
+async function queryRows(table,select,order='created_at',limit=100){const r=await cloud.from(table).select(select).order(order,{ascending:false}).limit(limit);if(r.error)throw r.error;return r.data||[]}
+async function loadSection(name){if(!isAdmin)return;try{if(name==='overview')await loadOverview();if(name==='members')await loadMembers();if(name==='bookings')await loadBookings();if(name==='community')await loadCommunity();if(name==='announcements')await loadAnnouncements();if(name==='support')await loadSupport();if(name==='payments')await loadPayments();if(name==='activity')await loadActivity()}catch(err){setStatus('globalStatus','Could not load '+name+': '+(err.message||'Database request failed.'))}}
+async function count(table,filter){let q=cloud.from(table).select('*',{count:'exact',head:true});if(filter)q=filter(q);const r=await q;if(r.error)throw r.error;return r.count||0}
+async function loadOverview(){
+ const [members,bookings,pending,mixes,active,support,payments,notices]=await Promise.all([
+ count('profiles'),count('booking_requests'),count('community_posts',q=>q.eq('moderation_status','pending')),count('olatuns_mixtapes',q=>q.eq('published',true)),count('memberships',q=>q.eq('status','active')),count('support_requests',q=>q.in('status',['open','in_progress'])),count('payment_transactions'),count('site_notifications')
+ ]);
+ const vals=[members,bookings,pending,mixes,active,support,payments,notices],labels=['Members','Bookings','Pending posts','Published mixes','Active memberships','Open support cases','Transactions','Announcements'];
+ $('stats').innerHTML=vals.map((v,i)=>'<div class="stat"><b>'+Number(v).toLocaleString()+'</b><span>'+labels[i]+'</span></div>').join('');
+ setStatus('overviewStatus','Updated '+new Date().toLocaleTimeString());
+}
+let memberRows=[];
+async function loadMembers(){
+ memberRows=await queryRows('profiles','id,display_name,username,bio,created_at','created_at',300);
+ const m=await queryRows('memberships','user_id,status,plan_name,ends_at','created_at',500);const by={};m.forEach(x=>{(by[x.user_id]??=[]).push(x)});
+ renderMembers();
+}
+function renderMembers(){
+ const q=($('memberSearch').value||'').toLowerCase();
+ const rows=memberRows.filter(x=>(x.display_name||'').toLowerCase().includes(q)||(x.username||'').toLowerCase().includes(q));
+ $('memberList').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Member</th><th>Username</th><th>Membership</th><th>Bio</th><th>Joined</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.display_name||'Member')+'</td><td>@'+esc(x.username||'not set')+'</td><td>'+(()=>{const m=memberMemberships.find(v=>v.user_id===x.id);return m?esc(m.plan_name+' · '+m.status):'No membership'})()+'</td><td>'+esc(x.bio||'—')+'</td><td>'+esc(new Date(x.created_at).toLocaleDateString())+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No matching members found.</div>';
+}
+$('memberSearch').addEventListener('input',renderMembers);
 async function loadBookings(){
- if(!isAdmin||loading)return;loading=true;
- $('bookingList').innerHTML='<div class="empty">Loading booking requests…</div>';
- const {data,error}=await cloud.from('booking_requests').select('id,full_name,email,phone,event_type,event_date,event_time,event_location,budget_range,details,status,admin_notes,created_at').order('created_at',{ascending:false}).limit(100);
- loading=false;
- if(error){$('bookingList').innerHTML='<div class="booking">Could not load booking requests. Check the database permissions and refresh.</div>';$('pageStatus').textContent='Request loading failed.';return}
- const rows=data||[];
- $('totalCount').textContent=rows.length;
- $('newCount').textContent=rows.filter(x=>x.status==='new').length;
- $('confirmedCount').textContent=rows.filter(x=>x.status==='confirmed').length;
- $('lastUpdated').textContent='Updated '+new Date().toLocaleTimeString();
- if(!rows.length){$('bookingList').innerHTML='<div class="booking empty">No booking requests yet.</div>';return}
- $('bookingList').innerHTML=rows.map(b=>{
-  const options=statuses.map(s=>'<option value="'+s+'"'+(b.status===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join('');
-  const email=encodeURIComponent(b.email||''),phone=encodeURIComponent(b.phone||'');
-  return '<article class="booking" data-booking="'+esc(b.id)+'"><div class="booking-head"><div><h3>'+esc(b.full_name)+'</h3><span class="chip">'+esc(b.event_type)+'</span></div><span class="small">'+esc(new Date(b.created_at).toLocaleString())+'</span></div><p class="contact"><a href="mailto:'+email+'">'+esc(b.email)+'</a> · <a href="tel:'+phone+'">'+esc(b.phone)+'</a></p><p><b>Event:</b> '+esc(dateLabel(b.event_date))+' · '+esc(b.event_time||'Time not specified')+'<br><b>Location:</b> '+esc(b.event_location)+'<br><b>Budget:</b> '+esc(b.budget_range||'Not specified')+'</p><div class="details">'+esc(b.details||'No extra details provided.')+'</div><div class="field"><label>Booking status</label><select data-status>'+options+'</select></div><div class="field"><label>Private admin notes</label><textarea data-notes maxlength="1500" placeholder="Internal notes for the DJ Olatuns team">'+esc(b.admin_notes||'')+'</textarea></div><div class="actions"><button class="btn" data-save="'+esc(b.id)+'" type="button">Save changes</button></div><div class="status" data-message></div></article>';
- }).join('');
+ const rows=await queryRows('booking_requests','id,full_name,email,phone,event_type,event_date,event_time,event_location,budget_range,details,status,admin_notes,created_at','created_at',150);
+ $('bookingList').innerHTML=rows.length?rows.map(x=>'<article class="record" data-booking="'+esc(x.id)+'"><div class="record-head"><div><h3>'+esc(x.full_name)+' <span class="pill">'+esc(x.event_type)+'</span></h3><div class="muted">'+esc(fmtDate(x.created_at))+'</div></div><span class="pill '+(x.status==='confirmed'?'green':x.status==='declined'?'red':'')+'">'+esc(x.status)+'</span></div><p>'+esc(x.email)+' · '+esc(x.phone)+'</p><p><b>Event:</b> '+esc(x.event_date||'Date not set')+' · '+esc(x.event_time||'Time not set')+'<br><b>Location:</b> '+esc(x.event_location)+'<br><b>Budget:</b> '+esc(x.budget_range||'Not provided')+'</p><p>'+esc(x.details||'No additional details.')+'</p><div class="field"><label>Private administrator notes</label><textarea data-notes maxlength="1500">'+esc(x.admin_notes||'')+'</textarea></div><div class="record-actions"><select data-status>'+['new','contacted','quoted','confirmed','completed','declined'].map(s=>'<option value="'+s+'"'+(x.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select><button class="btn" data-save-booking>Save booking</button><a class="btn secondary" style="text-decoration:none" href="mailto:'+encodeURIComponent(x.email)+'">Email customer</a></div><div class="status" data-message></div></article>').join(''):'<div class="empty">No booking requests yet.</div>';
 }
-$('bookingList').addEventListener('click',async e=>{
- const button=e.target.closest('[data-save]');if(!button||!isAdmin)return;
- const card=button.closest('[data-booking]'),id=button.getAttribute('data-save');
- const status=card.querySelector('[data-status]').value,notes=card.querySelector('[data-notes]').value.trim(),message=card.querySelector('[data-message]');
- button.disabled=true;message.textContent='Saving…';
- const {error}=await cloud.from('booking_requests').update({status,admin_notes:notes,updated_at:new Date().toISOString()}).eq('id',id);
- button.disabled=false;
- if(error){message.textContent='Could not save changes. Please try again.';return}
- message.textContent='Booking updated successfully.';
- $('newCount').textContent=[...document.querySelectorAll('[data-status]')].filter(x=>x.value==='new').length;
- $('confirmedCount').textContent=[...document.querySelectorAll('[data-status]')].filter(x=>x.value==='confirmed').length;
-});
-$('refreshBookings').addEventListener('click',loadBookings);
+$('bookingList').addEventListener('click',async e=>{const b=e.target.closest('[data-save-booking]');if(!b||!isAdmin)return;const card=b.closest('[data-booking]');b.disabled=true;const r=await cloud.from('booking_requests').update({status:card.querySelector('[data-status]').value,admin_notes:card.querySelector('[data-notes]').value.trim(),updated_at:new Date().toISOString()}).eq('id',card.dataset.booking);b.disabled=false;card.querySelector('[data-message]').textContent=r.error?'Save failed: '+r.error.message:'Booking updated.';if(!r.error)loadOverview()});
+async function loadCommunity(){
+ const filter=$('communityFilter').value;let q=cloud.from('community_posts').select('id,title,caption,category,created_by,created_at,moderation_status,moderation_note').order('created_at',{ascending:false}).limit(100);if(filter!=='all')q=q.eq('moderation_status',filter);const r=await q;if(r.error)throw r.error;const rows=r.data||[];
+ $('communityList').innerHTML=rows.length?rows.map(x=>'<article class="record" data-post="'+esc(x.id)+'"><div class="record-head"><div><h3>'+esc(x.title||'Community post')+'</h3><div class="muted">'+esc(x.category)+' · '+esc(fmtDate(x.created_at))+'</div></div><span class="pill '+(x.moderation_status==='published'?'green':x.moderation_status==='rejected'?'red':'')+'">'+esc(x.moderation_status)+'</span></div><p>'+esc(x.caption||'No caption')+'</p><div class="field"><label>Moderator note</label><input data-note maxlength="500" value="'+esc(x.moderation_note||'')+'"></div><div class="record-actions"><button class="btn" data-moderate="published">Approve / publish</button><button class="btn danger" data-moderate="rejected">Reject</button></div><div class="status" data-message></div></article>').join(''):'<div class="empty">No posts in this review filter.</div>';
+}
+$('communityFilter').addEventListener('change',loadCommunity);
+$('communityList').addEventListener('click',async e=>{const b=e.target.closest('[data-moderate]');if(!b||!isAdmin)return;const c=b.closest('[data-post]');b.disabled=true;const r=await cloud.from('community_posts').update({moderation_status:b.dataset.moderate,moderation_note:c.querySelector('[data-note]').value.trim(),reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq('id',c.dataset.post);b.disabled=false;c.querySelector('[data-message]').textContent=r.error?'Moderation failed: '+r.error.message:'Post moderation saved.';if(!r.error){await loadCommunity();await loadOverview()}});
+async function loadAnnouncements(){
+ const rows=await queryRows('site_notifications','id,title,message,published,created_at,push_notified_at','created_at',100);
+ $('noticeList').innerHTML=rows.length?rows.map(x=>'<article class="record" data-notice="'+esc(x.id)+'"><div class="record-head"><h3>'+esc(x.title)+'</h3><span class="pill '+(x.published?'green':'')+'">'+(x.published?'Published':'Draft')+'</span></div><p>'+esc(x.message)+'</p><div class="muted">Created '+esc(fmtDate(x.created_at))+(x.push_notified_at?' · Push notification processed':'')+'</div><div class="record-actions"><button class="btn secondary" data-toggle-notice>'+(x.published?'Unpublish':'Publish')+'</button><button class="btn danger" data-delete-notice>Delete</button></div><div class="status" data-message></div></article>').join(''):'<div class="empty">No announcements have been created.</div>';
+}
+$('announcementForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin)return;const b=e.submitter;b.disabled=true;const r=await cloud.from('site_notifications').insert({title:$('noticeTitle').value.trim(),message:$('noticeMessage').value.trim(),published:$('noticePublished').value==='true'});b.disabled=false;setStatus('noticeStatus',r.error?'Could not save: '+r.error.message:'Announcement saved.');if(!r.error){e.target.reset();await loadAnnouncements();await loadOverview()}});
+$('noticeList').addEventListener('click',async e=>{const c=e.target.closest('[data-notice]');if(!c||!isAdmin)return;const m=c.querySelector('[data-message]');if(e.target.closest('[data-toggle-notice]')){const row=await cloud.from('site_notifications').select('published').eq('id',c.dataset.notice).single();if(row.error){m.textContent=row.error.message;return}const r=await cloud.from('site_notifications').update({published:!row.data.published}).eq('id',c.dataset.notice);m.textContent=r.error?'Update failed: '+r.error.message:'Publication status updated.';if(!r.error){await loadAnnouncements();await loadOverview()}}if(e.target.closest('[data-delete-notice]')){if(!confirm('Delete this announcement permanently?'))return;const r=await cloud.from('site_notifications').delete().eq('id',c.dataset.notice);m.textContent=r.error?'Delete failed: '+r.error.message:'Announcement deleted.';if(!r.error){await loadAnnouncements();await loadOverview()}}});
+async function loadSupport(){
+ const rows=await queryRows('support_requests','id,user_id,subject,message,status,created_at,updated_at','created_at',150);
+ $('supportList').innerHTML=rows.length?rows.map(x=>'<article class="record" data-support="'+esc(x.id)+'"><div class="record-head"><h3>'+esc(x.subject)+'</h3><span class="pill">'+esc(x.status)+'</span></div><p>'+esc(x.message)+'</p><div class="muted">Member ID: '+esc(x.user_id)+' · '+esc(fmtDate(x.created_at))+'</div><div class="record-actions"><select data-status>'+['open','in_progress','resolved','closed'].map(s=>'<option value="'+s+'"'+(x.status===s?' selected':'')+'>'+s.replace('_',' ')+'</option>').join('')+'</select><button class="btn" data-save-support>Update status</button></div><div class="status" data-message></div></article>').join(''):'<div class="empty">No support requests found.</div>';
+}
+$('supportList').addEventListener('click',async e=>{const b=e.target.closest('[data-save-support]');if(!b||!isAdmin)return;const c=b.closest('[data-support]');b.disabled=true;const r=await cloud.from('support_requests').update({status:c.querySelector('[data-status]').value,updated_at:new Date().toISOString()}).eq('id',c.dataset.support);b.disabled=false;c.querySelector('[data-message]').textContent=r.error?'Update failed: '+r.error.message:'Support status updated.';if(!r.error)loadOverview()});
+async function loadPayments(){
+ const rows=await queryRows('payment_transactions','id,user_id,provider,provider_reference,amount_minor,currency,status,created_at,verified_at','created_at',150);
+ $('paymentList').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Provider</th><th>Reference</th><th>Amount</th><th>Status</th><th>Verified</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(fmtDate(x.created_at))+'</td><td>'+esc(x.provider)+'</td><td>'+esc(x.provider_reference||'—')+'</td><td>'+esc(money(x.amount_minor,x.currency||'NGN'))+'</td><td><span class="pill '+(x.status==='successful'?'green':x.status==='failed'?'red':'')+'">'+esc(x.status)+'</span></td><td>'+esc(x.verified_at?fmtDate(x.verified_at):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No payment transactions found.</div>';
+}
+async function loadActivity(){
+ const rows=await queryRows('admin_events','id,event_type,user_id,details,created_at','created_at',100);
+ $('activityList').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>User</th><th>Details</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(fmtDate(x.created_at))+'</td><td>'+esc(x.event_type)+'</td><td>'+esc(x.user_id||'—')+'</td><td>'+esc(JSON.stringify(x.details||{}))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No administrator events recorded yet.</div>';
+}
+Promise.resolve().then(()=>checkSession(null));
 </script>
 </body>
 </html>
