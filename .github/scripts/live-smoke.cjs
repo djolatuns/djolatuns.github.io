@@ -72,6 +72,12 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    for(const feature of ['Administrator Control Centre','OFFICIAL_ADMIN_EMAIL','admin_users','getAuthenticatorAssuranceLevel','15*60*1000','Member directory','Bookings','Community review','Announcements','Support requests','Payment transactions','Administrator activity']){
     if(!adminHtml.includes(feature)) throw new Error('Admin control centre check failed: missing '+feature);
    }
+   const uploadResponse=await page.request.get('https://djolatuns.github.io/admin-upload.html?smoke='+Date.now());
+   if(!uploadResponse.ok()) throw new Error('Mixtape studio failed: HTTP '+uploadResponse.status());
+   const uploadHtml=await uploadResponse.text();
+   for(const feature of ['OFFICIAL_ADMIN_EMAIL','admin_users','getAuthenticatorAssuranceLevel','15*60*1000']){
+    if(!uploadHtml.includes(feature)) throw new Error('Mixtape studio security check failed: missing '+feature);
+   }
    const manifest=await page.request.get('https://djolatuns.github.io/manifest.webmanifest?smoke='+Date.now());
    const data=await manifest.json();
    if(data.name!=='DJ Olatuns App') throw new Error('Incorrect PWA manifest name');
