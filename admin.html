@@ -51,9 +51,14 @@ async function verifyMfa(){
  const level=await cloud.auth.mfa.getAuthenticatorAssuranceLevel();if(level.error)throw level.error;
  if(level.data?.currentLevel==='aal2')return true;
  const listed=await cloud.auth.mfa.listFactors();if(listed.error)throw listed.error;
- let factor=(listed.data?.totp||[]).find(f=>f.status==='verified');
+ const factors=listed.data?.totp||[];
+ let factor=factors.find(f=>f.status==='verified');
  let code;
  if(!factor){
+  for(const stale of factors.filter(f=>f.status==='unverified')){
+   const removed=await cloud.auth.mfa.unenroll({factorId:stale.id});
+   if(removed.error)throw new Error('An unfinished authenticator setup must be cleared before a new one can be created: '+removed.error.message);
+  }
   const enrolled=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'DJ OLATUNS Admin Authenticator'});if(enrolled.error)throw enrolled.error;
   factor=enrolled.data;
   const secret=factor.totp?.secret;
