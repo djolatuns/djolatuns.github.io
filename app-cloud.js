@@ -128,7 +128,7 @@ async function loadCloudProfile(){
  return true;
 }
 function finishStartup(){const splash=document.getElementById('appStartup');if(splash)splash.style.display='none'}
-function beginStartup(){const splash=document.getElementById('appStartup');if(splash)splash.style.display='flex';const status=document.getElementById('startupStatus');if(status)status.textContent='Setting up';document.body.classList.add('locked');document.getElementById('authGate').style.display='none'}
+function beginStartup(){const splash=document.getElementById('appStartup');if(splash)splash.style.display='flex';document.body.classList.add('locked');document.getElementById('authGate').style.display='none'}
 async function showApp(){
  if(accountSetupPromise)return accountSetupPromise;
  accountSetupPromise=(async()=>{
