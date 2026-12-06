@@ -53,7 +53,7 @@ function activateAdminPin(token){
  adminPinToken=token;
  return cloud.auth.getSession().then(({data})=>{
   if(!data.session)throw new Error('Your sign-in session expired. Sign in again.');
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{'Authorization':'Bearer '+data.session.access_token,'x-admin-pin-session':token}}});
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false},accessToken:async()=>{const fresh=await cloud.auth.getSession();return fresh.data.session?.access_token||''},global:{headers:{'x-admin-pin-session':token}}});
  });
 }
 
