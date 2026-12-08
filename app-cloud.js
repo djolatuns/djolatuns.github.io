@@ -16,10 +16,13 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  if(button.disabled)return;
  button.disabled=true;button.textContent='Signing in…';authMsg('Signing in securely…');
  try{
-  const {error}=await cloud.auth.signInWithPassword({email:identity,password});
+  const {data,error}=await cloud.auth.signInWithPassword({email:identity,password});
   if(error){authMsg(error.message);return}
-  authMsg('Signed in.');
- }catch(error){authMsg('Connection interrupted. Please check your internet and try again.');}
+  if(!data?.session){authMsg('Sign-in did not create a session. Please try again.');return}
+  cloudUser=data.user||data.session.user;
+  await showApp();
+  if(!document.body.classList.contains('locked'))authMsg('Welcome back. You are signed in.');
+ }catch(error){console.error('Sign-in failed after authentication:',error);authMsg('You are signed in, but the app could not finish loading. Please refresh once.');}
  finally{button.disabled=false;button.textContent='Sign in';}
 });
 document.getElementById('signupForm').addEventListener('submit',async e=>{
