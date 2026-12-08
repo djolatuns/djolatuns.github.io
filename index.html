@@ -66,10 +66,10 @@
 <div class="card"><b>Every journey has a beginning.</b><p>From early education to music, engineering and entrepreneurship, Ismail's story is still being written. Thank you for being part of the DJ OLATUNS journey.</p></div>
 </section>
 </main></div><div id="miniPlayer" class="mini-player" hidden><div id="miniPlayerTitle">DJ Olatuns Player</div><audio id="olatunsAudioPlayer" controls preload="none"></audio></div><nav class="nav" aria-label="Quick navigation"><button class="active" data-page="home" onclick="go('home')" aria-label="Home"><span class="nav-icon">⌂</span><span>Home</span></button><button data-page="mixtapes" onclick="go('mixtapes')" aria-label="Music"><span class="nav-icon">♫</span><span>Music</span></button><button data-page="discover" onclick="go('discover')" aria-label="Discover"><span class="nav-icon">✧</span><span>Discover</span></button><button data-page="community" onclick="go('community')" aria-label="Community"><span class="nav-icon">◎</span><span>Community</span></button><button type="button" onclick="location.href='booking.html'" aria-label="Bookings"><span class="nav-icon">♬</span><span>Bookings</span></button><button data-page="profile" onclick="go('profile')" aria-label="Account"><span class="nav-icon">♙</span><span>Account</span></button></nav>
-<script src="app-core.js?v=10"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="app-cloud.js?v=20"></script>
+<script src="app-core.js?v=10"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="app-cloud.js?v=21"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  const shellVersion = 'olatuns-shell-v41';
+  const shellVersion = 'olatuns-shell-v42';
   window.addEventListener('load', async () => {
     try {
       const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
