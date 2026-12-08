@@ -7,6 +7,7 @@ function expDate(v){return v?new Date(v).toLocaleString():''}
 async function experienceInit(){
  if(!cloudUser||experienceUserId===cloudUser.id)return;experienceUserId=cloudUser.id;
  await Promise.all([loadMemberNotifications(),loadMessages()]);
+ await loadOlatunsShorts();
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('submit',fn)}};
  bind('experienceSearchForm',searchExperience);bind('messengerSearchForm',searchMessengerMembers);bind('directMessageForm',sendDirectMessage);const voiceBind=(id,fn)=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('click',fn)}};voiceBind('voiceRecordButton',startVoiceRecording);voiceBind('voiceStopButton',stopVoiceRecording);voiceBind('voiceCancelButton',cancelVoiceRecording);voiceBind('voicePreviewCancelButton',cancelVoiceRecording);voiceBind('voiceSendButton',sendVoiceMessage);bind('memberSettingsForm',saveMemberSettings);bind('supportRequestForm',submitSupportRequest);bind('createPlaylistForm',createMixtapePlaylist);
 }
@@ -103,6 +104,17 @@ async function sendVoiceMessage(){
   if(error){await cloud.storage.from('private-voice-messages').remove([path]);throw new Error('Could not save voice message: '+error.message)}
   cancelVoiceRecording();expMsg('directMessageStatus','Voice message sent successfully.');await notifyDirectMessage(sentMessage.id);await openConversation(conversation);await loadMessages();
  }catch(error){send.disabled=false;expMsg('directMessageStatus',error.message||'Voice message could not be sent. Please try again.');console.error('Voice message send failed:',error)}
+}
+
+async function loadOlatunsShorts(){
+ const target=document.getElementById('shortsFeed');if(!target)return;
+ const {data,error}=await cloud.from('community_posts').select('id,caption,media_url,media_type,created_at').eq('moderation_status','published').eq('media_type','video').order('created_at',{ascending:false}).limit(18);
+ if(error){target.innerHTML='<div class="card">Short videos could not load right now.</div>';return}
+ const rows=(data||[]).filter(x=>x.media_url);if(!rows.length){target.innerHTML='<div class="card"><b>The first Olatuns Shorts are waiting.</b><p>Share a short DJ moment or music clip in Community. Approved videos will appear here.</p><button class="btn" onclick="go(\'community\')">Share a clip</button></div>';return}
+ const paths=rows.map(x=>x.media_url);const {data:signed,error:signError}=await cloud.storage.from('community-media').createSignedUrls(paths,3600);
+ if(signError){target.innerHTML='<div class="card">Video previews are temporarily unavailable.</div>';return}
+ const urlMap=new Map((signed||[]).map(x=>[x.path,x.signedUrl]));
+ target.innerHTML=rows.map(x=>{const url=urlMap.get(x.media_url);return url?'<article class="short-card"><video controls playsinline preload="metadata" src="'+expEsc(url)+'"></video><p>'+expEsc(x.caption||'DJ Olatuns community clip')+'</p></article>':''}).join('')||'<div class="card">No playable clips yet.</div>';
 }
 async function loadMemberNotifications(){
  if(!cloudUser)return;const list=document.getElementById('memberNotificationList');if(!list)return;
