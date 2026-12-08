@@ -82,9 +82,9 @@ jobs:
           if(cloud.indexOf('let isOlatunsAdmin')>cloud.indexOf('cloud.auth.onAuthStateChange')) throw Error('Community state must initialize before auth events.');
           if(!cloud.includes('resetCloudProfile')||!cloud.includes("username_available")) throw Error('Account reset or username availability protection is missing.');
           if(!cloud.includes('video/webm')||!cloud.includes('postvideo')) throw Error('Community video upload or playback is missing.');
-          if(!cloud.includes('app_activity_events')||!cloud.includes('trackAppActivity')||!admin.includes('id="growth"')||!admin.includes('admin_growth_summary')) throw Error('Growth analytics tracking or administrator dashboard is missing.');
           const booking=fs.readFileSync('booking.html','utf8');
           const admin=fs.readFileSync('admin.html','utf8');
+          if(!cloud.includes('app_activity_events')||!cloud.includes('trackAppActivity')||!admin.includes('id="growth"')||!admin.includes('admin_growth_summary')) throw Error('Growth analytics tracking or administrator dashboard is missing.');
           const adminUpload=fs.readFileSync('admin-upload.html','utf8');
           if(!admin.includes('adminPinCall')||!admin.includes('pinForm')||!admin.includes('changePinForm')||admin.includes('mfa.')||!admin.includes("functions/v1/admin-pin")) throw Error('Admin Control Centre PIN security is missing or MFA remains.');
           if(!adminUpload.includes('adminPinCall')||!adminUpload.includes('uploadPinForm')||adminUpload.includes('mfa.')) throw Error('Mixtape Studio PIN security is missing or MFA remains.');
