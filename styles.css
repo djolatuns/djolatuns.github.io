@@ -265,3 +265,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .messenger-compose{padding:9px 10px;gap:7px!important}.messenger-compose input{padding:12px 13px!important}.voice-record-button,.messenger-send-button{width:42px!important;height:42px!important;flex-basis:42px!important}
  .messenger-inbox-top{padding-bottom:12px}.messenger-conversation{min-height:74px}
 }
+
+/* Small biography link on the sign-in card */
+.auth-bio-link{display:flex;justify-content:center;margin:13px 0 0}
+.auth-bio-link button{border:1px solid rgba(214,178,87,.32);background:rgba(214,178,87,.07);color:#d9b65b;border-radius:20px;padding:8px 14px;font-size:12px;font-weight:750;letter-spacing:.15px;cursor:pointer}
+.auth-bio-link button span{padding-left:5px}
