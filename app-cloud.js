@@ -52,7 +52,8 @@ async function ensureAuthTurnstile(){
    'error-callback':(code)=>{
     authCaptchaValue='';
     const codeText=String(code||''),permanent=/^(110100|110110|110200|200100)/.test(codeText);
-    setAuthCaptchaStatus(permanent?'Verification settings need attention. Please try again later.':'Verification had a connection problem. Cloudflare will retry automatically; you can also tap retry.',true);
+    console.warn('DJ OLATUNS Turnstile error:',codeText);
+    setAuthCaptchaStatus(permanent?'Cloudflare verification settings need attention (code '+codeText+'). Please try again later.':'Verification had a connection problem (code '+codeText+'). Cloudflare will retry automatically; you can also tap retry.',true);
     return true;
    },
    'expired-callback':()=>{authCaptchaValue='';setAuthCaptchaStatus('Your security check expired. Please complete it again.');},
