@@ -92,14 +92,17 @@ function stopVoiceRecording(){if(voiceRecorder&&voiceRecorder.state==='recording
 function cancelVoiceRecording(){const rec=document.getElementById('voiceRecordingPanel'),preview=document.getElementById('voicePreviewPanel'),audio=document.getElementById('voicePreviewAudio'),button=document.getElementById('voiceRecordButton');const stopping=!!(voiceRecorder&&voiceRecorder.state==='recording');if(stopping){voiceDiscarding=true;voiceRecorder.stop();voiceStream?.getTracks().forEach(t=>t.stop());if(rec)rec.hidden=true;if(preview)preview.hidden=true;clearTimeout(voiceStopTimer)}else{voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;voiceRecorder=null;voiceBlob=null;if(rec)rec.hidden=true;if(preview)preview.hidden=true}if(audio){audio.pause();audio.removeAttribute('src');audio.load()}if(voicePreviewUrl)URL.revokeObjectURL(voicePreviewUrl);voicePreviewUrl=null;if(button)button.disabled=stopping;expMsg('directMessageStatus','Voice recording discarded.')}
 async function sendVoiceMessage(){
  if(!activeConversationId||!cloudUser||!voiceBlob)return expMsg('directMessageStatus','Record a voice message first.');
- if(voiceBlob.size>10485760)return expMsg('directMessageStatus','This recording is too large. Please record a shorter message.');
+ if(!voiceBlob.size)return expMsg('directMessageStatus','The recording is empty. Please record again.');
+ if(voiceBlob.size>10485760)return expMsg('directMessageStatus','This recording is too large. Please record a shorter message (maximum 10 MB).');
  const mime=(voiceBlob.type||'audio/webm').split(';')[0];const ext=mime.includes('ogg')?'ogg':mime.includes('mp4')?'m4a':mime.includes('mpeg')?'mp3':mime.includes('3gpp')?'3gp':mime.includes('wav')?'wav':'webm';
- const path=activeConversationId+'/'+cloudUser.id+'/'+crypto.randomUUID()+'.'+ext;const send=document.getElementById('voiceSendButton');send.disabled=true;expMsg('directMessageStatus','Uploading your voice message securely…');
- const {data:upload,error:uploadError}=await cloud.storage.from('private-voice-messages').upload(path,voiceBlob,{contentType:mime,upsert:false,cacheControl:'3600'});
- if(uploadError){send.disabled=false;expMsg('directMessageStatus','Voice upload failed: '+uploadError.message);return}
- const {data:sentMessage,error}=await cloud.from('direct_messages').insert({conversation_id:activeConversationId,sender_id:cloudUser.id,body:'',message_type:'audio',audio_path:upload.path,audio_mime_type:mime,audio_duration_ms:Math.max(1,Math.min(300000,voiceDurationMs))}).select('id').single();
- if(error){await cloud.storage.from('private-voice-messages').remove([path]);send.disabled=false;expMsg('directMessageStatus','Could not send voice message: '+error.message);return}
- const conversation=activeConversationId;cancelVoiceRecording();await notifyDirectMessage(sentMessage.id);expMsg('directMessageStatus','Voice message sent.');await openConversation(conversation);await loadMessages();
+ const conversation=activeConversationId,path=conversation+'/'+cloudUser.id+'/'+crypto.randomUUID()+'.'+ext,send=document.getElementById('voiceSendButton');send.disabled=true;expMsg('directMessageStatus','Uploading your voice message securely…');
+ try{
+  const {data:upload,error:uploadError}=await cloud.storage.from('private-voice-messages').upload(path,voiceBlob,{contentType:mime,upsert:false,cacheControl:'3600'});
+  if(uploadError)throw new Error('Voice upload failed: '+uploadError.message);
+  const {data:sentMessage,error}=await cloud.from('direct_messages').insert({conversation_id:conversation,sender_id:cloudUser.id,body:'',message_type:'audio',audio_path:upload.path,audio_mime_type:mime,audio_duration_ms:Math.max(1,Math.min(300000,voiceDurationMs))}).select('id').single();
+  if(error){await cloud.storage.from('private-voice-messages').remove([path]);throw new Error('Could not save voice message: '+error.message)}
+  cancelVoiceRecording();expMsg('directMessageStatus','Voice message sent successfully.');await notifyDirectMessage(sentMessage.id);await openConversation(conversation);await loadMessages();
+ }catch(error){send.disabled=false;expMsg('directMessageStatus',error.message||'Voice message could not be sent. Please try again.');console.error('Voice message send failed:',error)}
 }
 async function loadMemberNotifications(){
  if(!cloudUser)return;const list=document.getElementById('memberNotificationList');if(!list)return;
