@@ -75,13 +75,13 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    if(!adminResponse.ok()) throw new Error('Admin dashboard page failed: HTTP '+adminResponse.status());
    const adminHtml=await adminResponse.text();
    if(!/noindex,nofollow/i.test(adminHtml)) throw new Error('Admin dashboard is missing noindex protection.');
-   for(const feature of ['Administrator Control Centre','OFFICIAL_ADMIN_EMAIL','admin_users','getAuthenticatorAssuranceLevel','15*60*1000','Member directory','Bookings','Community review','Announcements','Support requests','Payment transactions','Administrator activity','data-tab="growth"','id="growth"','admin_growth_summary']){
+   for(const feature of ['Administrator Control Centre','OFFICIAL_ADMIN_EMAIL','admin_users','adminPinCall','pinForm','changePinForm','functions/v1/admin-pin','15*60*1000','Member directory','Bookings','Community review','Announcements','Support requests','Payment transactions','Administrator activity','data-tab="growth"','id="growth"','admin_growth_summary']){
     if(!adminHtml.includes(feature)) throw new Error('Admin control centre check failed: missing '+feature);
    }
    const uploadResponse=await page.request.get('https://djolatuns.github.io/admin-upload.html?smoke='+Date.now());
    if(!uploadResponse.ok()) throw new Error('Mixtape studio failed: HTTP '+uploadResponse.status());
    const uploadHtml=await uploadResponse.text();
-   for(const feature of ['OFFICIAL_ADMIN_EMAIL','admin_users','getAuthenticatorAssuranceLevel','15*60*1000']){
+   for(const feature of ['OFFICIAL_ADMIN_EMAIL','admin_users','adminPinCall','uploadPinForm','functions/v1/admin-pin','15*60*1000']){
     if(!uploadHtml.includes(feature)) throw new Error('Mixtape studio security check failed: missing '+feature);
    }
    const manifest=await page.request.get('https://djolatuns.github.io/manifest.webmanifest?smoke='+Date.now());
