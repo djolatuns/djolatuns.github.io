@@ -71,7 +71,7 @@ async function signOutApp(){
  cloudUser=null;cloudPosts=[];cloudLikeIds=new Set();isOlatunsAdmin=false;window.olatunsAdmin=false;
  selectedCommunityFile=null;profileFileSelected=null;coverSelected=null;
  resetCloudProfile();
- const adminSection=document.getElementById('adminToolsSection');if(adminSection)adminSection.style.display='none';
+ const adminSection=document.getElementById('adminToolsSection');if(adminSection)adminSection.style.display='none';const growthLink=document.getElementById('growthDrawerLink');if(growthLink)growthLink.style.display='none';
  document.getElementById('announcementForm').style.display='none';
  document.getElementById('moderationSection').style.display='none';
  document.body.classList.add('locked');showLogin();authMsg('You have signed out.');
@@ -89,7 +89,7 @@ async function loadAdminAccountLink(){
   if(error)throw error;
   if(!data){if(status)status.textContent='Administrator tools are not enabled for this account.';return}
   section.style.display='block';
-  if(status)status.textContent='Administrator access verified.';
+  if(status)status.textContent='Administrator access verified.';const growthLink=document.getElementById('growthDrawerLink');if(growthLink)growthLink.style.display='flex';
  }catch(error){
   console.error('Administrator access check failed:',error);
   if(status)status.textContent='Could not verify administrator access. Refresh and try again.';
@@ -129,6 +129,21 @@ async function loadCloudProfile(){
 }
 function finishStartup(){const splash=document.getElementById('appStartup');if(splash)splash.style.display='none'}
 function beginStartup(){const splash=document.getElementById('appStartup');if(splash)splash.style.display='flex';document.body.classList.add('locked');document.getElementById('authGate').style.display='none'}
+
+let appActivitySessionId=null;
+function getAppActivitySessionId(){
+ if(appActivitySessionId)return appActivitySessionId;
+ try{appActivitySessionId=sessionStorage.getItem('olatuns_activity_session')||'';if(!appActivitySessionId){appActivitySessionId=crypto.randomUUID();sessionStorage.setItem('olatuns_activity_session',appActivitySessionId)}}catch(_){appActivitySessionId=crypto.randomUUID()}
+ return appActivitySessionId;
+}
+async function trackAppActivity(eventType,pageKey){
+ if(!cloudUser||!['page_view','mixtape_play','community_post','community_follow','share_click','booking_view'].includes(eventType))return;
+ const allowed=['home','mixtapes','discover','community','profile','about','booking','messagesPanelPage','notificationsPanelPage','savedMusicPanelPage','settingsPanelPage','supportPanelPage','transactionsPanelPage','updatePanelPage','searchPanelPage','memberProfilePanelPage','followListPanelPage','creatorPanelPage'];
+ if(!allowed.includes(pageKey))return;
+ const {error}=await cloud.from('app_activity_events').insert({user_id:cloudUser.id,session_id:getAppActivitySessionId(),event_type:eventType,page_key:pageKey});
+ if(error&&error.code!=='23505')console.debug('App activity was not recorded:',error.message);
+}
+
 async function showApp(){
  if(accountSetupPromise)return accountSetupPromise;
  accountSetupPromise=(async()=>{
@@ -137,6 +152,7 @@ async function showApp(){
    const profileReady=await loadCloudProfile();
    if(!profileReady)throw new Error('PROFILE_SETUP_INCOMPLETE');
    await Promise.all([loadCommunity(),loadOlatunsMixtapes()]);
+   trackAppActivity('page_view',document.querySelector('.page.active')?.id||'home');
    document.body.classList.remove('locked');
    finishStartup();
   }catch(error){
@@ -283,6 +299,7 @@ async function toggleCommunityFollow(targetId){
  if(error){alert('Could not check follow status: '+error.message);return}
  const result=data?await cloud.from('community_follows').delete().eq('follower_id',cloudUser.id).eq('following_id',targetId):await cloud.from('community_follows').insert({follower_id:cloudUser.id,following_id:targetId});
  if(result.error){alert('Could not update follow: '+result.error.message);return}
+ if(!data)trackAppActivity('community_follow','community');
  await Promise.all([loadCloudFeed(),loadCloudProfile()]);
  if(activeFollowList)await loadFollowList(activeFollowList);
 }
@@ -363,7 +380,7 @@ document.getElementById('postForm').addEventListener('submit',async e=>{
   const {error}=await cloud.from('community_posts').insert({title:'',caption,media_url:mediaPath,media_type:mediaPath?(selectedCommunityFile?.type.startsWith('video/')?'video':'image'):null,created_by:cloudUser.id,moderation_status:'pending',category:'Member Community'});
   if(error){if(mediaPath)await cloud.storage.from('community-media').remove([mediaPath]);throw error}
   e.target.reset();selectedCommunityFile=null;document.getElementById('postPreview').innerHTML='';
-  safeMessage('postMsg','Submitted. Your post will appear after approval.');
+  safeMessage('postMsg','Submitted. Your post will appear after approval.');trackAppActivity('community_post','community');
   await loadCloudFeed();if(isOlatunsAdmin)await loadPendingPosts();
  }catch(err){safeMessage('postMsg','Post failed: '+(err.message||'Please try again.'))}
  finally{button.disabled=false}
@@ -424,7 +441,7 @@ async function recordMixtapePlay(id){
  if(!cloudUser||olatunsMixPlayStarted.has(id))return;olatunsMixPlayStarted.add(id);
  const {data,error}=await cloud.rpc('olatuns_increment_mixtape_play',{p_mixtape_id:id});
  if(error){olatunsMixPlayStarted.delete(id);console.warn('Play count not recorded:',error.message);return}
- const el=document.getElementById('mixplays-'+id);if(el)el.textContent=Number(data||0).toLocaleString();
+ const el=document.getElementById('mixplays-'+id);if(el)el.textContent=Number(data||0).toLocaleString();trackAppActivity('mixtape_play','mixtapes');
 }
 async function toggleMixtapeFollow(id){
  if(!cloudUser)return;const {data,error}=await cloud.from('olatuns_mixtape_follows').select('mixtape_id').eq('mixtape_id',id).eq('user_id',cloudUser.id).maybeSingle();

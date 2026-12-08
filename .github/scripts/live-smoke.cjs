@@ -32,8 +32,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     if(body.includes('OLATUNS AI')) throw new Error('Removed AI mode is still visible');
     if(!experienceSource.includes('searchMessengerMembers')||!experienceSource.includes('postgres_changes')||!experienceSource.includes('start_direct_conversation')) throw new Error('Private chat search or realtime chat support is missing');
     if(!await page.locator('#voiceRecordButton').count()||!await page.locator('#voicePreviewAudio').count()||!experienceSource.includes('MediaRecorder')||!experienceSource.includes('sendVoiceMessage')||!experienceSource.includes('private-voice-messages')||!experienceSource.includes('createSignedUrl')) throw new Error('Private voice recording, upload or playback support is missing');
-   if(!experienceSource.includes("const OLATUNS_APP_VERSION='2026.11.26.1'")) throw new Error('App version label is missing or stale');
-   if(!swSource.includes('olatuns-shell-v39')||!swSource.includes('app-core.js?v=9')||!swSource.includes('app-experience.js?v=11')) throw new Error('Service worker cache references are stale');
+   if(!experienceSource.includes("const OLATUNS_APP_VERSION='2026.12.08.1'")) throw new Error('App version label is missing or stale');
+   if(!swSource.includes('olatuns-shell-v40')||!swSource.includes('app-core.js?v=10')||!swSource.includes('app-experience.js?v=12')) throw new Error('Service worker cache references are stale');
    const cloudSource=await (await page.request.get('https://djolatuns.github.io/app-cloud.js?smoke='+Date.now())).text();
    if(!cloudSource.includes('persistSession:true')||!cloudSource.includes('autoRefreshToken:true')) throw new Error('Persistent sign-in session configuration is missing');
    if(!cloudSource.includes('resetCloudProfile')||!cloudSource.includes("username_available")) throw new Error('Live account protections are not updated yet');
@@ -75,13 +75,13 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    if(!adminResponse.ok()) throw new Error('Admin dashboard page failed: HTTP '+adminResponse.status());
    const adminHtml=await adminResponse.text();
    if(!/noindex,nofollow/i.test(adminHtml)) throw new Error('Admin dashboard is missing noindex protection.');
-   for(const feature of ['Administrator Control Centre','OFFICIAL_ADMIN_EMAIL','admin_users','getAuthenticatorAssuranceLevel','15*60*1000','Member directory','Bookings','Community review','Announcements','Support requests','Payment transactions','Administrator activity']){
+   for(const feature of ['Administrator Control Centre','OFFICIAL_ADMIN_EMAIL','admin_users','adminPinCall','pinForm','changePinForm','functions/v1/admin-pin','15*60*1000','Member directory','Bookings','Community review','Announcements','Support requests','Payment transactions','Administrator activity','data-tab="growth"','id="growth"','admin_growth_summary']){
     if(!adminHtml.includes(feature)) throw new Error('Admin control centre check failed: missing '+feature);
    }
    const uploadResponse=await page.request.get('https://djolatuns.github.io/admin-upload.html?smoke='+Date.now());
    if(!uploadResponse.ok()) throw new Error('Mixtape studio failed: HTTP '+uploadResponse.status());
    const uploadHtml=await uploadResponse.text();
-   for(const feature of ['OFFICIAL_ADMIN_EMAIL','admin_users','getAuthenticatorAssuranceLevel','15*60*1000']){
+   for(const feature of ['OFFICIAL_ADMIN_EMAIL','admin_users','adminPinCall','uploadPinForm','functions/v1/admin-pin','15*60*1000']){
     if(!uploadHtml.includes(feature)) throw new Error('Mixtape studio security check failed: missing '+feature);
    }
    const manifest=await page.request.get('https://djolatuns.github.io/manifest.webmanifest?smoke='+Date.now());
