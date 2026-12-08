@@ -4,101 +4,23 @@ const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persis
 let cloudUser=null,cloudProfile=null,coverSelected=null,profileFileSelected=null;
 let accountSetupPromise=null;
 let isOlatunsAdmin=false,cloudPosts=[],cloudLikeIds=new Set(),selectedCommunityFile=null;
-const OLATUNS_TURNSTILE_SITEKEY='0x4AAAAAAGeOjn3BIGs49zGd';
-let authCaptchaValue='',turnstileWidgetId=null,turnstileLoadPromise=null;
-function authCaptchaToken(){return authCaptchaValue}
-function setAuthCaptchaStatus(message,showRetry=false){
- const status=document.getElementById('authCaptchaStatus'),retry=document.getElementById('authCaptchaRetry');
- if(status)status.textContent=message||'';
- if(retry)retry.style.display=showRetry?'inline-flex':'none';
-}
-function loadTurnstileApi(){
- if(window.turnstile)return Promise.resolve(window.turnstile);
- if(turnstileLoadPromise)return turnstileLoadPromise;
- turnstileLoadPromise=new Promise((resolve,reject)=>{
-  const previous=document.getElementById('olatuns-turnstile-api');
-  if(previous)previous.remove();
-  const script=document.createElement('script');
-  script.id='olatuns-turnstile-api';
-  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-  script.async=true;script.defer=true;
-  let settled=false;
-  const finish=(error)=>{
-   if(settled)return;settled=true;clearTimeout(timer);
-   if(error){script.remove();reject(error);return}
-   if(!window.turnstile){script.remove();reject(new Error('Verification service did not initialise.'));return}
-   resolve(window.turnstile);
-  };
-  const timer=setTimeout(()=>finish(new Error('Cloudflare verification is taking too long to load.')),12000);
-  script.onload=()=>finish(null);
-  script.onerror=()=>finish(new Error('Could not connect to Cloudflare verification.'));
-  document.head.appendChild(script);
- }).finally(()=>{turnstileLoadPromise=null});
- return turnstileLoadPromise;
-}
-async function ensureAuthTurnstile(){
- const panel=document.getElementById('authCaptchaPanel');
- if(panel)panel.style.display='block';
- if(authCaptchaValue){setAuthCaptchaStatus('Security check complete. You can continue.');return}
- if(turnstileWidgetId!==null&&window.turnstile){setAuthCaptchaStatus('Complete the security check to continue.');return}
- setAuthCaptchaStatus('Loading secure verification…');
- try{
-  const api=await loadTurnstileApi();
-  if(turnstileWidgetId!==null){try{api.remove(turnstileWidgetId)}catch(_){ }turnstileWidgetId=null}
-  turnstileWidgetId=api.render('#authTurnstile',{
-   sitekey:OLATUNS_TURNSTILE_SITEKEY,theme:'dark',size:'flexible',retry:'auto','retry-interval':5000,
-   'refresh-expired':'auto','refresh-timeout':'auto',
-   callback:(token)=>{authCaptchaValue=token||'';setAuthCaptchaStatus(authCaptchaValue?'Verified. You can continue.':'Complete the security check to continue.');},
-   'error-callback':(code)=>{
-    authCaptchaValue='';
-    const codeText=String(code||''),permanent=/^(110100|110110|110200|200100)/.test(codeText);
-    console.warn('DJ OLATUNS Turnstile error:',codeText);
-    setAuthCaptchaStatus(permanent?'Cloudflare verification settings need attention (code '+codeText+'). Please try again later.':'Verification had a connection problem (code '+codeText+'). Cloudflare will retry automatically; you can also tap retry.',true);
-    return true;
-   },
-   'expired-callback':()=>{authCaptchaValue='';setAuthCaptchaStatus('Your security check expired. Please complete it again.');},
-   'timeout-callback':()=>{authCaptchaValue='';setAuthCaptchaStatus('The security check took too long. Refreshing it now…');},
-   'unsupported-callback':()=>{authCaptchaValue='';setAuthCaptchaStatus('This browser could not run the security check. Please open DJ OLATUNS in an updated Chrome browser.',true);}
-  });
-  if(!turnstileWidgetId)throw new Error('Cloudflare did not create a verification widget.');
-  setAuthCaptchaStatus('Complete the security check to continue.');
- }catch(error){authCaptchaValue='';setAuthCaptchaStatus(error.message||'Verification is temporarily unavailable. Tap retry.',true)}
-}
-function retryAuthCaptcha(){
- authCaptchaValue='';
- if(window.turnstile&&turnstileWidgetId!==null){
-  try{window.turnstile.reset(turnstileWidgetId);setAuthCaptchaStatus('Refreshing verification…');return}
-  catch(_){turnstileWidgetId=null}
- }
- ensureAuthTurnstile();
-}
-function resetAuthCaptcha(){
- authCaptchaValue='';
- if(window.turnstile&&turnstileWidgetId!==null){
-  try{window.turnstile.reset(turnstileWidgetId);setAuthCaptchaStatus('Complete the security check to continue.');return}
-  catch(_){turnstileWidgetId=null}
- }
- setAuthCaptchaStatus('Security check reset. Loading again…');ensureAuthTurnstile();
-}
 function authMsg(t){document.getElementById('authMessage').textContent=t||''}
-function showLogin(){document.getElementById('loginForm').style.display='block';document.getElementById('signupForm').style.display='none';document.getElementById('recoveryForm').style.display='none';document.getElementById('authCaptchaPanel').style.display='block';document.getElementById('authTitle').textContent='Welcome back.';ensureAuthTurnstile()}
-function showSignup(){document.getElementById('loginForm').style.display='none';document.getElementById('signupForm').style.display='block';document.getElementById('recoveryForm').style.display='none';document.getElementById('authCaptchaPanel').style.display='block';document.getElementById('authTitle').textContent='Join Olatuns.';authMsg('');ensureAuthTurnstile()}
+function showLogin(){document.getElementById('loginForm').style.display='block';document.getElementById('signupForm').style.display='none';document.getElementById('recoveryForm').style.display='none';document.getElementById('authTitle').textContent='Welcome back.';}
+function showSignup(){document.getElementById('loginForm').style.display='none';document.getElementById('signupForm').style.display='block';document.getElementById('recoveryForm').style.display='none';document.getElementById('authTitle').textContent='Join Olatuns.';authMsg('');}
 
 document.getElementById('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const identity=document.getElementById('loginIdentity').value.trim(),password=document.getElementById('loginPassword').value;
  if(!identity.includes('@')){authMsg('Please sign in using your email address. Username is your public handle.');return}
- const captchaToken=authCaptchaToken();
- if(!captchaToken){authMsg('Please complete the security check above.');ensureAuthTurnstile();return}
  const button=e.currentTarget.querySelector('button[type="submit"]');
  if(button.disabled)return;
  button.disabled=true;button.textContent='Signing in…';authMsg('Signing in securely…');
  try{
-  const {error}=await cloud.auth.signInWithPassword({email:identity,password,options:{captchaToken}});
-  if(error){authMsg(/captcha|challenge|token/i.test(error.message)?'The security check expired or could not be verified. Please complete it again.':error.message);return}
+  const {error}=await cloud.auth.signInWithPassword({email:identity,password});
+  if(error){authMsg(error.message);return}
   authMsg('Signed in.');
  }catch(error){authMsg('Connection interrupted. Please check your internet and try again.');}
- finally{button.disabled=false;button.textContent='Sign in';resetAuthCaptcha();}
+ finally{button.disabled=false;button.textContent='Sign in';}
 });
 document.getElementById('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -112,10 +34,10 @@ document.getElementById('signupForm').addEventListener('submit',async e=>{
  if(!usernameAvailable){authMsg('That username is already taken. Choose another one.');return}
  if(password.length<8){authMsg('Password must be at least 8 characters.');return}
  if(password!==confirm){authMsg('Passwords do not match.');return}
- const captchaToken=authCaptchaToken();if(!captchaToken){authMsg('Please complete the security check above.');ensureAuthTurnstile();return}button.disabled=true;button.textContent='Please wait…';authMsg('Connecting securely…');
+ button.disabled=true;button.textContent='Please wait…';authMsg('Creating your account…');
  let timeoutId=null,finished=false;
  try{
-  const request=cloud.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name,username},captchaToken}});
+  const request=cloud.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name,username}}});
   const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>{if(!finished)reject(new Error('SIGNUP_TIMEOUT'))},10000)});
   const result=await Promise.race([request,timeout]);finished=true;clearTimeout(timeoutId);
   const {data,error}=result;
@@ -130,20 +52,19 @@ document.getElementById('signupForm').addEventListener('submit',async e=>{
   finished=true;clearTimeout(timeoutId);
   authMsg(err?.message==='SIGNUP_TIMEOUT'?'The server is taking too long to respond. Your request may still be processing—check your email before trying again.':'Connection interrupted. Check your internet and try again.');
  }finally{
-  clearTimeout(timeoutId);resetAuthCaptcha();button.disabled=false;button.textContent='Create account'
+  clearTimeout(timeoutId);button.disabled=false;button.textContent='Create account'
  }
 });
 document.getElementById('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const p=document.getElementById('recoveryPassword').value,confirm=document.getElementById('recoveryConfirm').value;if(p.length<8){authMsg('Password must be at least 8 characters.');return}if(p!==confirm){authMsg('Passwords do not match.');return}authMsg('Updating password…');const {error}=await cloud.auth.updateUser({password:p});if(error){authMsg(error.message);return}authMsg('Password updated. You can now sign in.');await cloud.auth.signOut();showLogin()});
 async function forgotPassword(){
- const identity=document.getElementById('loginIdentity').value.trim(),captchaToken=authCaptchaToken();
+ const identity=document.getElementById('loginIdentity').value.trim();
  if(!identity.includes('@')){authMsg('Enter your email address first, then choose Forgot password.');return}
- if(!captchaToken){authMsg('Please complete the security check above.');ensureAuthTurnstile();return}
  authMsg('Sending reset email…');
  try{
-  const {error}=await cloud.auth.resetPasswordForEmail(identity,{redirectTo:location.origin+location.pathname,captchaToken});
-  authMsg(error?(/captcha|challenge|token/i.test(error.message)?'The security check expired. Please complete it again.':error.message):'If an account exists for that email, a password reset email has been sent.');
+  const {error}=await cloud.auth.resetPasswordForEmail(identity,{redirectTo:location.origin+location.pathname});
+  authMsg(error?error.message:'If an account exists for that email, a password reset email has been sent.');
  }catch(_){authMsg('Could not send the reset email. Check your connection and try again.')}
- finally{resetAuthCaptcha()}
+
 }
 function resetCloudProfile(){
  cloudProfile=null;
@@ -273,7 +194,6 @@ cloud.auth.onAuthStateChange((event,session)=>{
    document.getElementById('signupForm').style.display='none';
    document.getElementById('recoveryForm').style.display='block';
    document.getElementById('authTitle').textContent='Reset password.';
-   document.getElementById('authCaptchaPanel').style.display='none';
    authMsg('Choose a new password.');
    document.body.classList.add('locked');
    document.getElementById('authGate').style.display='flex';
