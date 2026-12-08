@@ -172,17 +172,24 @@ async function showApp(){
   beginStartup();
   try{
    const profileReady=await loadCloudProfile();
-   if(!profileReady)throw new Error('PROFILE_SETUP_INCOMPLETE');
-   await Promise.all([loadCommunity(),loadOlatunsMixtapes()]);
-   trackAppActivity('page_view',document.querySelector('.page.active')?.id||'home');
+   if(!profileReady)throw new Error('Your profile could not be loaded. Your sign-in is valid; please retry profile loading.');
+   // Optional content must never prevent a member from entering the app.
+   const results=await Promise.allSettled([loadCommunity(),loadOlatunsMixtapes()]);
+   results.forEach((result,index)=>{
+    if(result.status==='rejected')console.error(index===0?'Community startup failed:':'Mixtape startup failed:',result.reason);
+   });
    document.body.classList.remove('locked');
+   if(typeof go==='function')go('home');
    finishStartup();
+   authMsg('Welcome back. You are signed in.');
   }catch(error){
    console.error('Account setup did not finish:',error);
    finishStartup();
-   document.body.classList.add('locked');
-   document.getElementById('authGate').style.display='flex';
-   authMsg('Your account is signed in, but setup could not finish. Please check your connection and try again.');
+   // Keep the authenticated session. Give a useful error rather than a generic false sign-in state.
+   document.body.classList.remove('locked');
+   if(typeof go==='function')go('home');
+   document.getElementById('authGate').style.display='none';
+   authMsg('You are signed in. Some account information could not load: '+(error?.message||'Please refresh and try again.'));
   }
  })();
  try{return await accountSetupPromise}finally{accountSetupPromise=null}
