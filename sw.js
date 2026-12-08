@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'olatuns-shell-v49';
+const CACHE_VERSION = 'olatuns-shell-v50';
 const SHELL_FILES = [
   './', './index.html', './styles.css?v=20', './app-core.js?v=11',
   './app-cloud.js?v=23','./app-experience.js?v=15', './manifest.webmanifest', './icon.svg',
