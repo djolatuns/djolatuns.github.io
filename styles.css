@@ -221,3 +221,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .room-note p{color:#aaa;margin-bottom:0;line-height:1.65}
 @media(max-width:680px){.shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.growth-hero{border-radius:20px;padding:25px 20px;min-height:220px}.section-heading{align-items:flex-start}}
 @media(max-width:420px){.shorts-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* DJ OLATUNS Messenger — WhatsApp-inspired conversation experience */
+.messenger-page{padding:0!important;min-height:calc(100dvh - 90px);background:#080b10}
+.messenger-app{min-height:calc(100dvh - 90px);display:flex;flex-direction:column;background:#0b0f14;color:#f5f5f3;border:1px solid rgba(212,174,94,.16);border-radius:22px;overflow:hidden}
+.messenger-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;background:linear-gradient(110deg,#17130c,#10141a);border-bottom:1px solid rgba(212,174,94,.2)}
+.messenger-brand{display:flex;align-items:center;gap:12px}.messenger-brand-icon{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#d8b66d,#73521e);color:#17120a;font-weight:950;letter-spacing:-1px}.messenger-brand .eyebrow{font-size:9px;letter-spacing:2px;color:#d5b46b}.messenger-brand h1{font-size:23px;margin:2px 0 0;letter-spacing:-.5px}.messenger-private-label{font-size:9px;letter-spacing:1.5px;color:#bba16c;border:1px solid #594522;padding:8px 11px;border-radius:30px}
+.messenger-layout{flex:1;min-height:620px;margin:0!important;display:grid;grid-template-columns:minmax(260px,350px) minmax(0,1fr);gap:0!important}
+.messenger-inbox{border-right:1px solid #252a30;padding:15px 12px;background:#0e1218;overflow:auto}
+.messenger-inbox-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 5px 12px}.messenger-subhead{font-size:11px;letter-spacing:1.4px;color:#d7b56e;font-weight:850;margin:0}
+.messenger-new-chat{border:1px solid #4b3b20;background:#1b1710;color:#e5c77f;border-radius:22px;padding:7px 11px;font-size:11px;font-weight:750;cursor:pointer}
+.messenger-search-form{display:flex;align-items:center;gap:8px;background:#1b2027;border:1px solid #292f37;border-radius:13px;padding:0 12px;margin:0 0 12px}.messenger-search-form span{font-size:19px;color:#89919b}.messenger-search-form input{width:100%;min-width:0;background:transparent!important;border:0!important;outline:0!important;color:#f5f5f3;padding:12px 0!important;font-size:12px}
+.messenger-search-results{display:grid;gap:7px;margin:0 0 12px}.messenger-search-result{background:#171c23;border-color:#303741}
+.messenger-filter-row{display:flex;gap:8px;padding:3px 3px 10px;border-bottom:1px solid #252a30}.messenger-filter-row span{font-size:10px;padding:6px 10px;border-radius:18px;color:#a6abb2;background:#1a2027}.messenger-filter-row span.active{background:#3b301d;color:#f0d18b}
+.messenger-conversation{padding:12px 8px;border-bottom:1px solid #222830;border-radius:12px;min-height:68px}.messenger-conversation.active,.messenger-conversation:hover{background:#1a2027}.messenger-conversation .messenger-avatar{width:46px;height:46px;flex-basis:46px;background:linear-gradient(140deg,#735725,#252018);color:#f7d995;border:1px solid #554322}.messenger-conversation-copy b{font-size:13px;font-weight:750;color:#f1f1ef}.messenger-conversation-copy small{font-size:11px;color:#969da6}.messenger-unread{background:#c9a85f;color:#16120a}
+.messenger-chat{min-height:0!important;background-color:#0c1118;background-image:radial-gradient(circle at 15% 20%,rgba(185,145,66,.07) 0 1px,transparent 1.5px),radial-gradient(circle at 80% 70%,rgba(255,255,255,.035) 0 1px,transparent 1.5px);background-size:27px 27px,34px 34px;display:flex;flex-direction:column}
+.messenger-chat-head{min-height:72px;padding:12px 18px!important;background:#111720;border-bottom:1px solid #282e37;flex-direction:row!important;align-items:center!important;gap:12px!important}.messenger-chat-head #messengerConnectionStatus{text-align:right!important;margin-left:auto;font-size:10px!important;color:#a3aaaf!important}
+#messageThreadTitle{font-size:13px!important;font-weight:700;flex:1}#messageThreadTitle .messenger-avatar{width:42px;height:42px;flex-basis:42px}
+.messenger-back,.messenger-more{display:none;border:1px solid #3a3428;background:#1a1b1c;color:#e9c878;width:35px;height:35px;border-radius:50%;font-size:21px;cursor:pointer}
+.messenger-chat .message-thread-list{flex:1;min-height:420px;max-height:none!important;padding:20px clamp(12px,3vw,34px)!important;gap:12px;overflow-y:auto}
+.message-bubble{max-width:min(78%,520px);padding:11px 14px;border-radius:16px 16px 16px 5px;background:#202830;border:1px solid #2b333c;color:#f0f1f1;box-shadow:0 3px 12px #0002;font-size:13px;line-height:1.55}
+.message-bubble.mine{align-self:flex-end;background:linear-gradient(145deg,#4a3b21,#302819);border-color:#69532c;border-radius:16px 16px 5px 16px}
+.message-meta{font-size:9px;color:#a8adb2;margin-top:6px;text-align:right}
+.voice-message{display:flex;align-items:center;gap:9px;min-width:min(270px,60vw);padding:2px 0}.voice-message-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#c7a35a;color:#16120a;font-size:15px}.voice-message audio{width:190px;max-width:calc(100% - 55px);height:34px;filter:sepia(.25) saturate(.8)}.voice-message small{font-size:10px;color:#c8b27f}
+.messenger-compose{margin:0!important;padding:12px 16px;background:#111720;border-top:1px solid #252c35;gap:10px!important}.messenger-compose input{border:1px solid #343d47!important;border-radius:26px!important;background:#202832!important;padding:14px 17px!important;color:#fff!important;font-size:13px}.messenger-compose input::placeholder{color:#9aa1a9}
+.voice-record-button{width:46px!important;height:46px!important;flex-basis:46px!important;border:0!important;background:linear-gradient(145deg,#d8b66d,#a77b31)!important;color:#16120a!important;box-shadow:0 3px 12px #0005;font-size:20px!important}
+.messenger-send-button{width:46px;height:46px;flex:0 0 46px;border:0;border-radius:50%;background:linear-gradient(145deg,#d8b66d,#a77b31);color:#17120a;font-size:19px;font-weight:900;cursor:pointer}
+.voice-recording-panel,.voice-preview-panel{margin:0 14px 12px;background:#1b2027;border-color:#594522}.voice-preview-panel audio{max-width:100%}
+#directMessageStatus{padding:0 16px 9px;color:#c6a765}
+.messenger-empty{min-height:100%;color:#a9b0b8}.messenger-empty span{color:#d4b36c}
+@media(max-width:720px){
+ .messenger-page{margin:0 -10px!important;min-height:calc(100dvh - 75px)}
+ .messenger-app{min-height:calc(100dvh - 75px);border-radius:0;border-left:0;border-right:0}
+ .messenger-topbar{padding:13px 15px}.messenger-brand-icon{width:38px;height:38px;border-radius:12px}.messenger-brand h1{font-size:19px}.messenger-private-label{font-size:8px;padding:7px 8px}
+ .messenger-layout{display:block;min-height:calc(100dvh - 135px)}
+ .messenger-inbox{display:block;border:0;padding:12px 12px 20px;min-height:calc(100dvh - 145px)}
+ .messenger-chat{display:none!important;min-height:calc(100dvh - 135px)!important;height:calc(100dvh - 135px)}
+ .messenger-page.chat-open .messenger-inbox{display:none}
+ .messenger-page.chat-open .messenger-chat{display:flex!important}
+ .messenger-chat-head{min-height:65px;padding:9px 12px!important}.messenger-back,.messenger-more{display:grid;place-items:center;flex:0 0 34px}
+ .messenger-chat .message-thread-list{min-height:0;padding:16px 12px!important}
+ .message-bubble{max-width:86%;font-size:13px}
+ .messenger-compose{padding:9px 10px;gap:7px!important}.messenger-compose input{padding:12px 13px!important}.voice-record-button,.messenger-send-button{width:42px!important;height:42px!important;flex-basis:42px!important}
+ .messenger-inbox-top{padding-bottom:12px}.messenger-conversation{min-height:74px}
+}
