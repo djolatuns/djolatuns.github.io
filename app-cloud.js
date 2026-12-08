@@ -20,6 +20,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
   if(error){authMsg(error.message);return}
   if(!data?.session){authMsg('Sign-in did not create a session. Please try again.');return}
   cloudUser=data.user||data.session.user;
+  if(typeof go==='function')go('home');
   await showApp();
   if(!document.body.classList.contains('locked'))authMsg('Welcome back. You are signed in.');
  }catch(error){console.error('Sign-in failed after authentication:',error);authMsg('You are signed in, but the app could not finish loading. Please refresh once.');}
