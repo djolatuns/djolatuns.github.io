@@ -38,7 +38,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    if(!cloudSource.includes('persistSession:true')||!cloudSource.includes('autoRefreshToken:true')) throw new Error('Persistent sign-in session configuration is missing');
    if(/turnstile|captcha|cloudflare/i.test(body+' '+cloudSource)||await page.locator('#authTurnstile,#authCaptchaPanel,#authCaptchaRetry').count()) throw new Error('Cloudflare verification UI or code is still present');
    if(!cloudSource.includes('signInWithPassword({email:identity,password})')||!cloudSource.includes('resetPasswordForEmail(identity,{redirectTo:location.origin+location.pathname})')) throw new Error('Standard password sign-in or password recovery is missing');
-   if(!await page.locator('#authTurnstile').count()||!await page.locator('#authCaptchaRetry').count()||!cloudSource.includes("api.js?render=explicit")||!cloudSource.includes("render('#authTurnstile'")||!cloudSource.includes("'error-callback'")||!cloudSource.includes("'expired-callback'")||!cloudSource.includes('turnstile.reset(turnstileWidgetId)')||cloudSource.includes("querySelector('.cf-turnstile')")) throw new Error('Retryable explicit Cloudflare authentication widget is missing or duplicated.');
+   
    if(!cloudSource.includes('resetCloudProfile')||!cloudSource.includes("username_available")) throw new Error('Live account protections are not updated yet');
    if(!cloudSource.includes('submitCommunityComment')||!cloudSource.includes('toggleCommunityFollow')) throw new Error('Live community comments/follows code is not updated yet');
    if(!cloudSource.includes('video/webm')||!cloudSource.includes('postvideo')) throw new Error('Live community video upload/playback code is not updated yet');
