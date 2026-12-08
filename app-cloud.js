@@ -299,6 +299,7 @@ async function toggleCommunityFollow(targetId){
  if(error){alert('Could not check follow status: '+error.message);return}
  const result=data?await cloud.from('community_follows').delete().eq('follower_id',cloudUser.id).eq('following_id',targetId):await cloud.from('community_follows').insert({follower_id:cloudUser.id,following_id:targetId});
  if(result.error){alert('Could not update follow: '+result.error.message);return}
+ if(!data)trackAppActivity('community_follow','community');
  await Promise.all([loadCloudFeed(),loadCloudProfile()]);
  if(activeFollowList)await loadFollowList(activeFollowList);
 }
