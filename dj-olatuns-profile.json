@@ -1,0 +1,32 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Ismail Olatunji Taiwo",
+  "alternateName": [
+    "DJ Olatuns",
+    "DJ OLATUNS"
+  ],
+  "description": "DJ Olatuns, professionally associated with the name Ismail Olatunji Taiwo, is a Nigerian DJ and creative focused on music, mixtapes, technology and entrepreneurship.",
+  "url": "https://djolatuns.github.io/",
+  "nationality": {
+    "@type": "Country",
+    "name": "Nigeria"
+  },
+  "sameAs": [
+    "https://www.tiktok.com/@djolatuns1",
+    "https://www.facebook.com/djolatuns1",
+    "https://audiomack.com/dj_olatuns1"
+  ],
+  "knowsAbout": [
+    "DJing",
+    "Music",
+    "Mixtapes",
+    "Technology",
+    "Electronics and Computer Engineering",
+    "Entrepreneurship"
+  ],
+  "hasOccupation": {
+    "@type": "Occupation",
+    "name": "DJ"
+  }
+}
