@@ -1,4 +1,4 @@
-const pageNames=['home','mixtapes','discover','community','profile','about'];
+const pageNames=['home','mixtapes','discover','shorts','listening','fanclubs','business','academy','community','profile','about'];
 let experienceReturnPage='home';
 function createExperiencePages(){
  const main=document.querySelector('main');
