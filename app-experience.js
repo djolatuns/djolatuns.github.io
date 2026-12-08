@@ -1,5 +1,5 @@
 let activeConversationId=null,activeAssistantConversationId=null,experienceUserId=null,activeMessageChannel=null,voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceBlob=null,voiceStartedAt=0,voiceDurationMs=0,voicePreviewUrl=null,voiceStopTimer=null,voiceDiscarding=false;
-window.showExperiencePanel=function(id){document.querySelectorAll('.experience-panel').forEach(p=>p.hidden=true);const panel=document.getElementById(id);if(panel)panel.hidden=false;};
+window.showExperiencePanel=function(id){document.querySelectorAll('.experience-panel').forEach(p=>p.hidden=true);const panel=document.getElementById(id);if(panel)panel.hidden=false;if(id==='messagesPanel'){go('messenger');document.getElementById('messenger')?.classList.remove('chat-open')}};
 window.hideExperiencePanels=function(){document.querySelectorAll('.experience-panel').forEach(p=>p.hidden=true);};
 function expMsg(id,text){const el=document.getElementById(id);if(el)el.textContent=text||''}
 function expEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -35,7 +35,8 @@ async function searchMessengerMembers(e){
  if(error){out.innerHTML='<p class="small">Member search is unavailable right now.</p>';return}
  out.innerHTML=(data||[]).map(p=>'<div class="messenger-search-result">'+(p.avatar_path?'<img class="messenger-avatar" src="'+expEsc(p.avatar_path)+'" alt="">':'<div class="messenger-avatar">'+expEsc((p.display_name||p.username||'M').slice(0,1).toUpperCase())+'</div>')+'<div class="result-main"><b>'+expEsc(p.display_name||p.username||'Member')+'</b><div class="small">@'+expEsc(p.username||'member')+'</div></div><button class="btn" type="button" onclick="startMemberMessage(\''+p.id+'\')">Chat</button></div>').join('')||'<p class="small">No members found. Check the spelling or username.</p>';
 }
-window.startMemberMessage=async function(id){if(!cloudUser||!id)return;expMsg('directMessageStatus','Opening private chat…');const {data,error}=await cloud.rpc('start_direct_conversation',{target_user_id:id});if(error){expMsg('directMessageStatus',error.message);return}activeConversationId=data;showExperiencePanel('messagesPanel');await loadMessages();await openConversation(data);document.getElementById('messengerSearchResults').innerHTML='';document.getElementById('messengerSearchInput').value='';};
+window.startMemberMessage=async function(id){if(!cloudUser||!id)return;expMsg('directMessageStatus','Opening private chat…');const {data,error}=await cloud.rpc('start_direct_conversation',{target_user_id:id});if(error){expMsg('directMessageStatus',error.message);return}activeConversationId=data;go('messenger');showExperiencePanel('messagesPanel');await loadMessages();await openConversation(data);document.getElementById('messengerSearchResults').innerHTML='';document.getElementById('messengerSearchInput').value='';};
+window.closeMessengerConversation=function(){document.getElementById('messenger')?.classList.remove('chat-open')};
 async function loadMessages(){
  if(!cloudUser)return;const list=document.getElementById('conversationList');if(!list)return;list.innerHTML='<p class="small">Loading your chats…</p>';
  const {data:members,error}=await cloud.from('conversation_members').select('conversation_id,user_id').eq('user_id',cloudUser.id);
@@ -54,7 +55,7 @@ async function loadMessages(){
  list.innerHTML=(convos||[]).map(c=>{const other=(allMembers||[]).find(x=>x.conversation_id===c.id&&x.user_id!==cloudUser.id),p=profileMap.get(other?.user_id)||{},last=latest.get(c.id),label=p.display_name||p.username||'Member',photo=p.avatar_path?'<img class="messenger-avatar" src="'+expEsc(p.avatar_path)+'" alt="">':'<div class="messenger-avatar">'+expEsc(label.slice(0,1).toUpperCase())+'</div>';return '<button class="messenger-conversation '+(activeConversationId===c.id?'active':'')+'" type="button" onclick="openConversation(\''+c.id+'\')">'+photo+'<span class="messenger-conversation-copy"><b>'+expEsc(label)+'</b><small>'+(last?expEsc(last.message_type==='audio'?(last.sender_id===cloudUser.id?'You: 🎙 Voice message':'🎙 Voice message'):(last.sender_id===cloudUser.id?'You: '+last.body:last.body)):'No messages yet')+'</small></span>'+(unread.get(c.id)?'<span class="messenger-unread">'+unread.get(c.id)+'</span>':'')+'</button>'}).join('')||'<p class="small">No chats yet.</p>';
 }
 window.openConversation=async function(id){
- if(!cloudUser||!id)return;activeConversationId=id;
+ if(!cloudUser||!id)return;activeConversationId=id;document.getElementById('messenger')?.classList.add('chat-open');
  if(activeMessageChannel){await cloud.removeChannel(activeMessageChannel);activeMessageChannel=null}
  const members=await cloud.from('conversation_members').select('user_id').eq('conversation_id',id);const other=(members.data||[]).find(x=>x.user_id!==cloudUser.id);const profile=other?await cloud.from('profiles').select('display_name,username,avatar_path').eq('id',other.user_id).maybeSingle():{data:null};
  const title=profile.data?.display_name||profile.data?.username||'Private conversation';
