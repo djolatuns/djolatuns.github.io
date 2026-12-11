@@ -71,7 +71,7 @@ jobs:
           if(!html.includes('id="appStartup"')||!html.includes('icon-512.svg')) throw Error('Branded app startup screen or launch icon is missing.');
           if(!cloud.includes('persistSession:true')||!cloud.includes('autoRefreshToken:true')) throw Error('Persistent Supabase auth session is not enabled.');
           if(/turnstile|captcha|cf-turnstile/i.test(html+' '+cloud)) throw Error('Cloudflare/Turnstile verification should remain disabled as requested.');
-          if(!html.includes('booking.html')) throw Error('Public booking link is missing.');
+          if(!html.includes('href="./?page=bookings"')) throw Error('In-app public booking route is missing.');
           if(!html.includes('id="messagesPanel"')||!html.includes('id="messengerSearchForm"')||!html.includes('id="conversationList"')||!html.includes('id="messageThread"')||html.includes('assistantPanel')||html.includes('OLATUNS AI')) throw Error('Private Messenger UI is missing or AI mode remains visible.');
           const experience=fs.readFileSync('app-experience.js','utf8');
           if(!experience.includes('searchMessengerMembers')||!experience.includes("'postgres_changes'")||!experience.includes('start_direct_conversation')) throw Error('Private chat search, conversation creation or realtime delivery is missing.');
@@ -93,8 +93,8 @@ jobs:
           if(!admin.includes('adminPinCall')||!admin.includes('pinForm')||!admin.includes('changePinForm')||admin.includes('mfa.')||!admin.includes("functions/v1/admin-pin")) throw Error('Admin Control Centre PIN security is missing or MFA remains.');
           if(!adminUpload.includes('adminPinCall')||!adminUpload.includes('uploadPinForm')||adminUpload.includes('mfa.')) throw Error('Mixtape Studio PIN security is missing or MFA remains.');
 
-          if(!booking.includes("action:'booking-created'")||!admin.includes("from('booking_requests')")) throw Error('Booking submission or admin management is incomplete.');
-          if(!booking.includes('class="app-nav"')||!booking.includes('./?page=mixtapes')||!booking.includes('./?page=community')) throw Error('Booking page navigation is missing or outdated.');
+          if(!cloud.includes("action:'booking-created'")||!cloud.includes("cloud.from('booking_requests').insert(payload)")||!admin.includes("from('booking_requests')")) throw Error('In-app booking submission or admin management is incomplete.');
+          if(!booking.includes("location.replace('./?page=bookings')")||booking.includes('class="app-nav"')) throw Error('Legacy booking URL must redirect into the app without a duplicate navigation bar.');
           const download=fs.readFileSync('download.html','utf8');
           if(!download.includes('Add to Home screen')||!download.includes('manifest.webmanifest')) throw Error('PWA installation instructions are missing.');
           const smoke=fs.readFileSync('.github/scripts/live-smoke.cjs','utf8');
