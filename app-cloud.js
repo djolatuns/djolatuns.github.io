@@ -484,3 +484,43 @@ async function toggleMixtapeFollow(id){
  if(result.error){alert('Could not update follow: '+result.error.message);return}
  await loadOlatunsMixtapes();
 }
+
+
+function initInAppBookingForm(){
+ const form=document.getElementById('inAppBookingForm');
+ if(!form||form.dataset.initialized==='true')return;
+ form.dataset.initialized='true';
+ const dateInput=document.getElementById('appBookingDate');
+ const today=new Date();
+ const todayValue=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ if(todayValue>dateInput.min&&todayValue<=dateInput.max)dateInput.min=todayValue;
+ const button=document.getElementById('appBookingSubmit');
+ const status=document.getElementById('appBookingStatus');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(button.disabled)return;
+  const value=id=>document.getElementById(id).value.trim();
+  const full_name=value('appBookingName'),email=value('appBookingEmail'),phone=value('appBookingPhone');
+  const event_type=value('appBookingType'),event_date=value('appBookingDate'),event_location=value('appBookingLocation');
+  if(full_name.length<2||phone.length<7||event_location.length<2){status.textContent='Please check your name, phone number and event location.';return}
+  if(!event_date||event_date<dateInput.min||event_date>'2026-12-31'){status.textContent='Please choose a valid event date between today and 31 December 2026.';dateInput.focus();return}
+  const bookingId=crypto.randomUUID();
+  const payload={id:bookingId,full_name,email,phone,event_type,event_date,event_time:value('appBookingTime')||null,event_location,budget_range:null,details:value('appBookingDetails')||null,status:'new'};
+  button.disabled=true;button.textContent='Sending request…';status.textContent='Submitting your booking request securely…';
+  try{
+   const {error}=await cloud.from('booking_requests').insert(payload);
+   if(error)throw error;
+   let notice='';
+   try{
+    const {error:pushError}=await cloud.functions.invoke('member-push',{body:{action:'booking-created',booking_id:bookingId}});
+    if(pushError)notice=' Your request is saved; notification delivery may be delayed.';
+   }catch(_){notice=' Your request is saved; the team will review it shortly.'}
+   form.reset();
+   status.textContent='Your booking request has been received. DJ Olatuns will contact you to discuss the details.'+notice;
+  }catch(error){
+   console.error('In-app booking request failed:',error);
+   status.textContent='We could not send your request right now. Please check your connection and try again.';
+  }finally{button.disabled=false;button.textContent='Send booking request'}
+ });
+}
+initInAppBookingForm();
