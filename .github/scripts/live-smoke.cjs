@@ -38,7 +38,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     if(!experienceSource.includes('searchMessengerMembers')||!experienceSource.includes('postgres_changes')||!experienceSource.includes('start_direct_conversation')) throw new Error('Private chat search or realtime chat support is missing');
     if(!await page.locator('#voiceRecordButton').count()||!await page.locator('#voicePreviewAudio').count()||!experienceSource.includes('MediaRecorder')||!experienceSource.includes('sendVoiceMessage')||!experienceSource.includes('private-voice-messages')||!experienceSource.includes('createSignedUrl')) throw new Error('Private voice recording, upload or playback support is missing');
    if(!experienceSource.includes("const OLATUNS_APP_VERSION='2026.12.08.1'")) throw new Error('App version label is missing or stale');
-   if(!swSource.includes('olatuns-shell-v58')||!swSource.includes('styles.css?v=25')||!swSource.includes('app-core.js?v=14')||!swSource.includes('app-cloud.js?v=27')||!swSource.includes('app-experience.js?v=15')) throw new Error('Service worker cache references are stale');
+   if(!swSource.includes('olatuns-shell-v59')||!swSource.includes('styles.css?v=26')||!swSource.includes('app-core.js?v=15')||!swSource.includes('app-cloud.js?v=28')||!swSource.includes('app-experience.js?v=15')) throw new Error('Service worker cache references are stale');
    const cloudSource=await (await page.request.get('https://djolatuns.github.io/app-cloud.js?smoke='+Date.now())).text();
    if(!cloudSource.includes('persistSession:true')||!cloudSource.includes('autoRefreshToken:true')) throw new Error('Persistent sign-in session configuration is missing');
    if(/turnstile|captcha|cf-turnstile/i.test(cloudSource)||await page.locator('#authTurnstile, #authCaptchaRetry, .cf-turnstile').count()) throw new Error('Cloudflare verification is still present despite being disabled.');
@@ -54,7 +54,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    await deepLinkPage.waitForTimeout(300);
    if(await deepLinkPage.locator('section.page.active').getAttribute('id')!=='bookings') throw new Error('Bookings navigation did not open the in-app booking page.');
    if(await deepLinkPage.locator('#authGate').isVisible()) throw new Error('Public booking page incorrectly requires member sign-in.');
-   if(!await deepLinkPage.locator('.primary-nav [data-page="bookings"]').isVisible()) throw new Error('In-app booking navigation is missing.');
+   if(await deepLinkPage.locator('.primary-nav').isVisible()) throw new Error('The bottom navigation should be hidden on the dedicated booking page.');
+   if(!await deepLinkPage.locator('.menu-trigger').isVisible()) throw new Error('The main app menu should remain available on the booking page.');
    if(!await deepLinkPage.locator('#inAppBookingForm').count()||!await deepLinkPage.locator('#appBookingName').isVisible()||!await deepLinkPage.locator('#appBookingDate').isVisible()||!await deepLinkPage.locator('#appBookingLocation').isVisible()) throw new Error('In-app booking form is missing required customer fields.');
    if(!await deepLinkPage.locator('#appBookingSubmit').isVisible()) throw new Error('In-app booking submission button is missing.');
    if(!(await deepLinkPage.locator('#bookings').innerText()).includes('Pricing is discussed directly.')) throw new Error('In-app booking pricing guidance is missing.');
@@ -67,8 +68,13 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     await deepLinkPage.waitForTimeout(180);
     const active=deepLinkPage.locator('section.page.active');
     if(await active.getAttribute('id')!==id) throw new Error('App page failed to open: '+id);
-    const visibleText=(await active.innerText()).trim();
-    if(visibleText.length<35) throw new Error('App page is effectively blank: '+id);
+    const authVisible=await deepLinkPage.locator('#authGate').isVisible();
+    if(id!=='bookings'&&authVisible){
+     if(!await deepLinkPage.locator('#loginForm').isVisible()) throw new Error('Protected page did not show the sign-in screen: '+id);
+    }else{
+     const visibleText=(await active.innerText()).trim();
+     if(visibleText.length<35) throw new Error('App page is effectively blank: '+id);
+    }
    }
    const panelIds=await page.locator('.experience-panel').evaluateAll(nodes=>nodes.map(n=>n.id));
    for(const id of panelIds){
