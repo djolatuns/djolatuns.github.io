@@ -67,7 +67,7 @@ jobs:
           const cloud=fs.readFileSync('app-cloud.js','utf8');
           if(cloud.split('createClient(').length-1!==1) throw Error('Expected exactly one Supabase client initialization.');
           if(html.includes('Creator Studio')||html.includes('data-page="drafts"')) throw Error('Obsolete Creator Studio navigation found.');
-          if(!html.includes('app-cloud.js?v=25')||!html.includes('app-core.js?v=12')||!html.includes('app-experience.js?v=15')||!html.includes('styles.css?v=22')) throw Error('App script cache-busting version is stale.');
+          if(!html.includes('app-cloud.js?v=26')||!html.includes('app-core.js?v=13')||!html.includes('app-experience.js?v=15')||!html.includes('styles.css?v=23')) throw Error('App script cache-busting version is stale.');
           if(!html.includes('id="appStartup"')||!html.includes('icon-512.svg')) throw Error('Branded app startup screen or launch icon is missing.');
           if(!cloud.includes('persistSession:true')||!cloud.includes('autoRefreshToken:true')) throw Error('Persistent Supabase auth session is not enabled.');
           if(/turnstile|captcha|cf-turnstile/i.test(html+' '+cloud)) throw Error('Cloudflare/Turnstile verification should remain disabled as requested.');
@@ -82,7 +82,7 @@ jobs:
           const appShellVersion=html.match(/const shellVersion = '([^']+)'/)?.[1];
           const workerShellVersion=sw.match(/const CACHE_VERSION = '([^']+)'/)?.[1];
           if(!appShellVersion||appShellVersion!==workerShellVersion) throw Error('App and service-worker shell versions are out of sync.');
-          if(!sw.includes('olatuns-shell-v55')||!sw.includes('styles.css?v=22')||!sw.includes('app-core.js?v=12')||!sw.includes('app-cloud.js?v=25')||!sw.includes('app-experience.js?v=15')||!sw.includes('./booking.html')||!sw.includes('./admin.html')) throw Error('Service worker shell cache is stale.');
+          if(!sw.includes('olatuns-shell-v56')||!sw.includes('styles.css?v=22')||!sw.includes('app-core.js?v=12')||!sw.includes('app-cloud.js?v=25')||!sw.includes('app-experience.js?v=15')||!sw.includes('./booking.html')||!sw.includes('./admin.html')) throw Error('Service worker shell cache is stale.');
           if(cloud.indexOf('let isOlatunsAdmin')>cloud.indexOf('cloud.auth.onAuthStateChange')) throw Error('Community state must initialize before auth events.');
           if(!cloud.includes('resetCloudProfile')||!cloud.includes("username_available")) throw Error('Account reset or username availability protection is missing.');
           if(!cloud.includes('video/webm')||!cloud.includes('postvideo')) throw Error('Community video upload or playback is missing.');
@@ -99,8 +99,9 @@ jobs:
           if(!download.includes('Add to Home screen')||!download.includes('manifest.webmanifest')) throw Error('PWA installation instructions are missing.');
           const smoke=fs.readFileSync('.github/scripts/live-smoke.cjs','utf8');
           if(smoke.includes("'drafts'")||smoke.includes('"drafts"')) throw Error('Live smoke test still expects the removed drafts page.');
-          if(!smoke.includes("const expected=['home','mixtapes','discover','community','profile','about'];")) throw Error('Live smoke test page list is out of date.');
-          if(!html.includes('class="primary-nav"')||!html.includes('data-page="discover"')||!html.includes('data-page="community"')||!html.includes('data-page="profile"')) throw Error('Compact primary navigation is missing or incomplete.');
+          if(!smoke.includes("const expected=['home','mixtapes','discover','community','bookings','profile','about'];")) throw Error('Live smoke test page list is out of date.');
+          if(!html.includes('class="primary-nav"')||!html.includes('data-page="discover"')||!html.includes('data-page="community"')||!html.includes('data-page="bookings"')||!html.includes('data-page="profile"')) throw Error('Compact primary navigation is missing or incomplete.');
+if(!html.includes('id="inAppBookingForm"')||!cloud.includes("cloud.from('booking_requests').insert(payload)")||!cloud.includes("action:'booking-created'")) throw Error('In-app booking form or Supabase submission is missing.');
           console.log('Passed: '+ids.length+' IDs; '+pages.length+' pages; '+nav.length+' navigation links; single Supabase client and current smoke checks.');
           NODE
       - name: Check JavaScript syntax
