@@ -45,6 +45,13 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    if(await primaryNav.count()!==6) throw new Error('Compact primary navigation must contain six destinations.');
    for(const target of ['home','mixtapes','discover','community','profile']) if(!await page.locator('.primary-nav [data-page="'+target+'"]').count()) throw new Error('Primary navigation is missing '+target+'.');
    if(!await page.locator('.primary-nav [data-page="bookings"]').count()) throw new Error('Primary navigation is missing the in-app Bookings page.');
+   await deepLinkPage.goto('https://djolatuns.github.io/?page=bookings&smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
+   await deepLinkPage.waitForTimeout(300);
+   if(await deepLinkPage.locator('section.page.active').getAttribute('id')!=='bookings') throw new Error('Bookings navigation did not open the in-app booking page.');
+   if(!await deepLinkPage.locator('#inAppBookingForm').count()||!await deepLinkPage.locator('#appBookingName').isVisible()||!await deepLinkPage.locator('#appBookingDate').isVisible()||!await deepLinkPage.locator('#appBookingLocation').isVisible()) throw new Error('In-app booking form is missing required customer fields.');
+   if(!await deepLinkPage.locator('#appBookingSubmit').isVisible()) throw new Error('In-app booking submission button is missing.');
+   if(!(await deepLinkPage.locator('#bookings').innerText()).includes('Pricing is discussed directly.')) throw new Error('In-app booking pricing guidance is missing.');
+
    const pages=await page.locator('section.page').evaluateAll(nodes=>nodes.map(n=>n.id));
    const expected=['home','mixtapes','discover','community','bookings','profile','about'];
    for(const id of expected) if(!pages.includes(id)) throw new Error('Missing app page: '+id);
