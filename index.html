@@ -36,7 +36,7 @@
    <div class="composer-title"><div class="composer-avatar">O</div><div><b>Share something with the community</b><span>What's happening today?</span></div></div>
    <div class="community-compose-actions"><span>✦ Create a post</span><span>Photos & videos</span></div>
    <form id="postForm">
-    <div class="field"><label class="sr-only" for="postText">Your post</label><textarea id="postText" rows="3" maxlength="1000" placeholder="Write something worth sharing…"></textarea></div>
+    <div class="field"><label for="postCategory">Music category</label><select id="postCategory" required><option value="">Choose a category</option><option value="DJing &amp; Music">DJing &amp; Music</option><option value="Mixes &amp; Releases">Mixes &amp; Releases</option><option value="Events &amp; Bookings">Events &amp; Bookings</option><option value="DJ Academy">DJ Academy</option></select></div><div class="field"><label class="sr-only" for="postText">Your post</label><textarea id="postText" rows="3" maxlength="1000" placeholder="Share a mix, music discovery, DJ tip, performance or music-related update…"></textarea></div>
     <div class="community-upload-row"><label class="community-upload" for="postImageFile"><span>▧</span> Photo or video</label><input id="postImageFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"><span class="small">Images up to 5 MB · Videos up to 50 MB</span></div>
     <div id="postPreview"></div>
     <div class="community-submit-row"><span class="small">Posts are reviewed before appearing publicly.</span><button class="btn" type="submit">Share post ↗</button></div>
@@ -103,7 +103,7 @@
  <a href="booking.html" aria-label="Bookings"><span class="primary-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span><span>Bookings</span></a>
  <button type="button" data-page="profile" onclick="go('profile')" aria-label="Account"><span class="primary-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Account</span></button>
 </nav></main></div><div id="miniPlayer" class="mini-player" hidden><div id="miniPlayerTitle">DJ Olatuns Player</div><audio id="olatunsAudioPlayer" controls preload="none"></audio></div>
-<script src="app-core.js?v=12"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="app-cloud.js?v=24"></script>
+<script src="app-core.js?v=12"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script src="app-cloud.js?v=25"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const shellVersion = 'olatuns-shell-v54';
