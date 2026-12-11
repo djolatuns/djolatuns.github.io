@@ -1,7 +1,7 @@
-const CACHE_VERSION = 'olatuns-shell-v55';
+const CACHE_VERSION = 'olatuns-shell-v56';
 const SHELL_FILES = [
-  './', './index.html', './styles.css?v=22', './app-core.js?v=12',
-  './app-cloud.js?v=25','./app-experience.js?v=15', './manifest.webmanifest', './icon.svg',
+  './', './index.html', './styles.css?v=23', './app-core.js?v=13',
+  './app-cloud.js?v=26','./app-experience.js?v=15', './manifest.webmanifest', './icon.svg',
   './icon-192.svg', './icon-512.svg', './download.html','./booking.html','./admin.html','./admin-upload.html','./social-centre.html'
 ];
 
