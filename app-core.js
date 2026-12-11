@@ -25,6 +25,7 @@ if(pageNames.includes(requestedPage))go(requestedPage,false);
 window.shareOlatunsApp=async function(){const url='https://djolatuns.github.io/';const shareData={title:'DJ OLATUNS App',text:'Discover DJ Olatuns music, community and updates.',url};try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('App link copied. Share it with your friends!')}else{prompt('Copy the official DJ Olatuns App link:',url)}}catch(error){if(error.name!=='AbortError')alert('Sharing is unavailable on this device. Copy this link: '+url)}};
 function go(name,updateUrl=true){
  if(!pageNames.includes(name))return;
+ document.body.classList.toggle('booking-active',name==='bookings');
  if(updateUrl){const url=new URL(window.location.href);url.searchParams.set('page',name);window.history.pushState({page:name},'',url)}
  const hasSession=typeof cloudUser!=='undefined'&&!!cloudUser;
  const authGate=document.getElementById('authGate');
