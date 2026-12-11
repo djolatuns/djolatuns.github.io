@@ -91,6 +91,7 @@ jobs:
           if(!adminUpload.includes('adminPinCall')||!adminUpload.includes('uploadPinForm')||adminUpload.includes('mfa.')) throw Error('Mixtape Studio PIN security is missing or MFA remains.');
 
           if(!booking.includes("action:'booking-created'")||!admin.includes("from('booking_requests')")) throw Error('Booking submission or admin management is incomplete.');
+          if(!booking.includes('class="app-nav"')||!booking.includes('./?page=mixtapes')||!booking.includes('./?page=community')) throw Error('Booking page navigation is missing or outdated.');
           const download=fs.readFileSync('download.html','utf8');
           if(!download.includes('Add to Home screen')||!download.includes('manifest.webmanifest')) throw Error('PWA installation instructions are missing.');
           const smoke=fs.readFileSync('.github/scripts/live-smoke.cjs','utf8');
