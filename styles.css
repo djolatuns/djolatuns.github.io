@@ -297,3 +297,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .booking-status{min-height:24px;margin-top:12px;color:var(--gold);line-height:1.5}
 .booking-contact-card a{color:var(--gold)}
 @media(max-width:520px){.booking-form-row{grid-template-columns:1fr;gap:0}.booking-form-card{padding:15px}}
+
+/* Public DJ booking enquiries stay inside the official app shell without exposing member pages. */
+body.public-booking .shell{display:block!important}
+body.public-booking .authgate{display:none!important}
+body.public-booking .page:not(#bookings){display:none!important}
+body.public-booking .app-drawer,body.public-booking .drawer-scrim{display:none!important}
