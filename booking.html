@@ -17,7 +17,7 @@ main{width:min(100% - 28px,680px);margin:0 auto;padding:22px 0 48px}.top{display
 <body>
 <main>
 <div class="top"><div class="brand"><div class="logo">DJ</div><div>DJ OLATUNS</div></div><a href="./">← Back to app</a></div>
-<section class="hero"><div class="eyebrow">Official DJ booking desk</div><h1>Let's make<br>your event move.</h1><p>Tell us about your event and the experience you want. Send a booking request without creating an account. The DJ Olatuns team will review it and contact you.</p></section>
+<section class="hero"><div class="eyebrow">Official DJ booking desk · December 2026</div><h1>Let's make<br>your event move.</h1><p>December 2026 booking enquiries are open. Tell us about your event and the experience you want. You can request a date without creating an account.</p><p class="small" style="border-left:2px solid var(--gold);padding-left:12px">Your request is not a confirmed reservation. The date is secured only after DJ Olatuns contacts you and confirms the booking directly.</p></section>
 <form class="panel" id="bookingForm">
 <h2 style="margin:0 0 6px">Booking request</h2>
 <p class="small">Fields marked with * are required. Submitting this form does not automatically confirm a booking.</p>
@@ -31,7 +31,7 @@ main{width:min(100% - 28px,680px);margin:0 auto;padding:22px 0 48px}.top{display
 <div class="field"><label for="budgetRange">Budget range</label><input id="budgetRange" name="budgetRange" maxlength="80" placeholder="e.g. ₦150,000 or negotiable"></div>
 </div>
 <div class="row">
-<div class="field"><label for="eventDate">Event date</label><input id="eventDate" name="eventDate" type="date"></div>
+<div class="field"><label for="eventDate">December 2026 event date *</label><input id="eventDate" name="eventDate" type="date" min="2026-12-11" max="2026-12-31" required><div class="small">Choose a date from 11–31 December 2026.</div></div>
 <div class="field"><label for="eventTime">Start time</label><input id="eventTime" name="eventTime" type="time"></div>
 </div>
 <div class="field"><label for="eventLocation">Event location *</label><input id="eventLocation" name="eventLocation" required minlength="2" maxlength="180" placeholder="Venue, area and city"></div>
@@ -55,16 +55,21 @@ const SUPABASE_URL='https://tiqracqtgggoctyvtuqo.supabase.co';
 const SUPABASE_KEY='sb_publishable_9UYttF-UC-2xgb6KBYBvLQ_4rCob3LO';
 const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const form=document.getElementById('bookingForm'),button=document.getElementById('submitBooking'),statusEl=document.getElementById('bookingStatus');
+const eventDateInput=document.getElementById('eventDate');
+const localToday=new Date();
+const localTodayValue=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
+if(localTodayValue>eventDateInput.min&&localTodayValue<=eventDateInput.max)eventDateInput.min=localTodayValue;
 form.addEventListener('submit',async event=>{
  event.preventDefault();
  if(button.disabled)return;
  const value=id=>document.getElementById(id).value.trim();
- const full_name=value('fullName'),email=value('email'),phone=value('phone'),event_type=value('eventType'),event_location=value('eventLocation');
+ const full_name=value('fullName'),email=value('email'),phone=value('phone'),event_type=value('eventType'),event_location=value('eventLocation'),event_date=value('eventDate');
  if(full_name.length<2||phone.length<7||event_location.length<2){statusEl.textContent='Please check your name, phone number and event location.';return}
+ if(!event_date||event_date<'2026-12-11'||event_date>'2026-12-31'||event_date<eventDateInput.min){statusEl.textContent='Please choose a valid date between today and 31 December 2026.';eventDateInput.focus();return}
  const bookingId=crypto.randomUUID();
  const payload={
   id:bookingId,full_name,email,phone,event_type,
-  event_date:value('eventDate')||null,event_time:value('eventTime')||null,
+  event_date,event_time:value('eventTime')||null,
   event_location,budget_range:value('budgetRange')||null,
   details:value('details')||null,status:'new'
  };
