@@ -69,6 +69,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    if(!bookingResponse.ok()) throw new Error('Public booking page failed: HTTP '+bookingResponse.status());
    const bookingHtml=await bookingResponse.text();
    if(!/Book DJ Olatuns|Booking request/i.test(bookingHtml)) throw new Error('Public booking form is missing.');
+   if(!bookingHtml.includes('class="app-nav"')||!bookingHtml.includes('./?page=mixtapes')||!bookingHtml.includes('./?page=community')) throw new Error('Booking page navigation is missing or outdated.');
    const downloadResponse=await page.request.get('https://djolatuns.github.io/download.html?smoke='+Date.now());
    if(!downloadResponse.ok()) throw new Error('APK download guide failed: HTTP '+downloadResponse.status());
    const downloadHtml=await downloadResponse.text();
