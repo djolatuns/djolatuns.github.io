@@ -302,4 +302,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 body.public-booking .shell{display:block!important}
 body.public-booking .authgate{display:none!important}
 body.public-booking .page:not(#bookings){display:none!important}
-body.public-booking .app-drawer,body.public-booking .drawer-scrim{display:none!important}
+body.booking-active .primary-nav{display:none!important}
