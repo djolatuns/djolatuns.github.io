@@ -275,9 +275,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Compact six-destination primary navigation */
 .primary-nav{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 7px max(6px,env(safe-area-inset-bottom));background:rgba(10,10,10,.96);border-top:1px solid #342817;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 -8px 28px #0008}
 .primary-nav button,.primary-nav a{position:relative;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:11px;background:transparent;color:#89857d;text-decoration:none;font:600 9px/1.15 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap;cursor:pointer;transition:color .18s ease,background .18s ease}
-.primary-nav .primary-nav-icon{font-size:18px;line-height:1.05;color:inherit}
+.primary-nav .primary-nav-icon{width:18px;height:18px;display:block;flex:0 0 18px;color:inherit}
+.primary-nav .primary-nav-icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .primary-nav button.active,.primary-nav a.active{color:var(--gold);background:linear-gradient(180deg,#d6b25720,transparent)}
 .primary-nav button.active:before,.primary-nav a.active:before{content:"";position:absolute;top:0;left:32%;right:32%;height:2px;border-radius:2px;background:var(--gold);box-shadow:0 0 9px #d6b25780}
 .primary-nav button:focus-visible,.primary-nav a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(min-width:760px){.primary-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,850px);border:1px solid #342817;border-bottom:0;border-radius:16px 16px 0 0}}
-@media(max-width:360px){.primary-nav{padding-left:3px;padding-right:3px}.primary-nav button,.primary-nav a{font-size:8px}.primary-nav .primary-nav-icon{font-size:17px}}
+@media(max-width:360px){.primary-nav{padding-left:3px;padding-right:3px}.primary-nav button,.primary-nav a{font-size:8px}.primary-nav .primary-nav-icon{width:17px;height:17px;flex-basis:17px}}
