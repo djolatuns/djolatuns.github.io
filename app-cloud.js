@@ -170,6 +170,8 @@ async function showApp(){
  if(accountSetupPromise)return accountSetupPromise;
  accountSetupPromise=(async()=>{
   beginStartup();
+  const requested=new URLSearchParams(window.location.search).get('page');
+  const destination=typeof pageNames!=='undefined'&&pageNames.includes(requested)?requested:'home';
   try{
    const profileReady=await loadCloudProfile();
    if(!profileReady)throw new Error('Your profile could not be loaded. Your sign-in is valid; please retry profile loading.');
@@ -178,16 +180,16 @@ async function showApp(){
    results.forEach((result,index)=>{
     if(result.status==='rejected')console.error(index===0?'Community startup failed:':'Mixtape startup failed:',result.reason);
    });
-   document.body.classList.remove('locked');
-   if(typeof go==='function')go('home');
+   document.body.classList.remove('locked','public-booking');
+   if(typeof go==='function')go(destination,false);
    finishStartup();
    authMsg('Welcome back. You are signed in.');
   }catch(error){
    console.error('Account setup did not finish:',error);
    finishStartup();
-   // Keep the authenticated session. Give a useful error rather than a generic false sign-in state.
-   document.body.classList.remove('locked');
-   if(typeof go==='function')go('home');
+   // Keep the authenticated session and preserve the page requested by the member.
+   document.body.classList.remove('locked','public-booking');
+   if(typeof go==='function')go(destination,false);
    document.getElementById('authGate').style.display='none';
    authMsg('You are signed in. Some account information could not load: '+(error?.message||'Please refresh and try again.'));
   }
@@ -217,9 +219,18 @@ cloud.auth.onAuthStateChange((event,session)=>{
   const adminSection=document.getElementById('adminToolsSection');if(adminSection)adminSection.style.display='none';
   document.getElementById('announcementForm').style.display='none';
   document.getElementById('moderationSection').style.display='none';
-  document.body.classList.add('locked');
-  document.getElementById('authGate').style.display='flex';
-  showLogin();
+  const requestedPage=new URLSearchParams(window.location.search).get('page');
+  if(requestedPage==='bookings'){
+   document.body.classList.remove('locked');
+   document.body.classList.add('public-booking');
+   document.getElementById('authGate').style.display='none';
+   if(typeof go==='function')go('bookings',false);
+  }else{
+   document.body.classList.remove('public-booking');
+   document.body.classList.add('locked');
+   document.getElementById('authGate').style.display='flex';
+   showLogin();
+  }
  }
  },0);
 });
