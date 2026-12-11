@@ -101,7 +101,7 @@ jobs:
           if(smoke.includes("'drafts'")||smoke.includes('"drafts"')) throw Error('Live smoke test still expects the removed drafts page.');
           if(!smoke.includes("const expected=['home','mixtapes','discover','community','bookings','profile','about'];")) throw Error('Live smoke test page list is out of date.');
           if(!html.includes('class="primary-nav"')||!html.includes('data-page="discover"')||!html.includes('data-page="community"')||!html.includes('data-page="bookings"')||!html.includes('data-page="profile"')) throw Error('Compact primary navigation is missing or incomplete.');
-if(!html.includes('id="inAppBookingForm"')||!cloud.includes("cloud.from('booking_requests').insert(payload)")||!cloud.includes("action:'booking-created'")) throw Error('In-app booking form or Supabase submission is missing.');
+          if(!html.includes('id="inAppBookingForm"')||!cloud.includes("cloud.from('booking_requests').insert(payload)")||!cloud.includes("action:'booking-created'")) throw Error('In-app booking form or Supabase submission is missing.');
           console.log('Passed: '+ids.length+' IDs; '+pages.length+' pages; '+nav.length+' navigation links; single Supabase client and current smoke checks.');
           NODE
       - name: Check JavaScript syntax
