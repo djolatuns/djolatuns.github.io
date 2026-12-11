@@ -67,10 +67,10 @@ jobs:
           const cloud=fs.readFileSync('app-cloud.js','utf8');
           if(cloud.split('createClient(').length-1!==1) throw Error('Expected exactly one Supabase client initialization.');
           if(html.includes('Creator Studio')||html.includes('data-page="drafts"')) throw Error('Obsolete Creator Studio navigation found.');
-          if(!html.includes('app-cloud.js?v=20')||!html.includes('app-core.js?v=10')||!html.includes('app-experience.js?v=12')) throw Error('App script cache-busting version is stale.');
+          if(!html.includes('app-cloud.js?v=24')||!html.includes('app-core.js?v=12')||!html.includes('app-experience.js?v=15')||!html.includes('styles.css?v=21')) throw Error('App script cache-busting version is stale.');
           if(!html.includes('id="appStartup"')||!html.includes('icon-512.svg')) throw Error('Branded app startup screen or launch icon is missing.');
           if(!cloud.includes('persistSession:true')||!cloud.includes('autoRefreshToken:true')) throw Error('Persistent Supabase auth session is not enabled.');
-          if(html.includes('cf-turnstile')||!html.includes('id="authTurnstile"')||!cloud.includes("render('#authTurnstile'")||!cloud.includes("'error-callback'")||!cloud.includes("'expired-callback'")||!cloud.includes('turnstile.reset(turnstileWidgetId)')||!cloud.includes('options:{captchaToken}')) throw Error('Explicit, retryable Turnstile authentication integration is missing.');
+          if(/turnstile|captcha|cf-turnstile/i.test(html+' '+cloud)) throw Error('Cloudflare/Turnstile verification should remain disabled as requested.');
           if(!html.includes('booking.html')) throw Error('Public booking link is missing.');
           if(!html.includes('id="messagesPanel"')||!html.includes('id="messengerSearchForm"')||!html.includes('id="conversationList"')||!html.includes('id="messageThread"')||html.includes('assistantPanel')||html.includes('OLATUNS AI')) throw Error('Private Messenger UI is missing or AI mode remains visible.');
           const experience=fs.readFileSync('app-experience.js','utf8');
@@ -79,7 +79,7 @@ jobs:
           const core=fs.readFileSync('app-core.js','utf8');
           if(!core.includes('requestedPage')) throw Error('Notification deep links are not supported.');
           const sw=fs.readFileSync('sw.js','utf8');
-          if(!sw.includes('olatuns-shell-v41')||!sw.includes('styles.css?v=16')||!sw.includes('app-core.js?v=10')||!sw.includes('app-cloud.js?v=20')||!sw.includes('app-experience.js?v=12')||!sw.includes('./booking.html')||!sw.includes('./admin.html')) throw Error('Service worker shell cache is stale.');
+          if(!sw.includes('olatuns-shell-v52')||!sw.includes('styles.css?v=21')||!sw.includes('app-core.js?v=12')||!sw.includes('app-cloud.js?v=24')||!sw.includes('app-experience.js?v=15')||!sw.includes('./booking.html')||!sw.includes('./admin.html')) throw Error('Service worker shell cache is stale.');
           if(cloud.indexOf('let isOlatunsAdmin')>cloud.indexOf('cloud.auth.onAuthStateChange')) throw Error('Community state must initialize before auth events.');
           if(!cloud.includes('resetCloudProfile')||!cloud.includes("username_available")) throw Error('Account reset or username availability protection is missing.');
           if(!cloud.includes('video/webm')||!cloud.includes('postvideo')) throw Error('Community video upload or playback is missing.');
@@ -92,10 +92,11 @@ jobs:
 
           if(!booking.includes("action:'booking-created'")||!admin.includes("from('booking_requests')")) throw Error('Booking submission or admin management is incomplete.');
           const download=fs.readFileSync('download.html','utf8');
-          if(!download.includes('downloads/DJ-Olatuns.apk')) throw Error('Direct APK download link is missing.');
+          if(!download.includes('Add to Home screen')||!download.includes('manifest.webmanifest')) throw Error('PWA installation instructions are missing.');
           const smoke=fs.readFileSync('.github/scripts/live-smoke.cjs','utf8');
           if(smoke.includes("'drafts'")||smoke.includes('"drafts"')) throw Error('Live smoke test still expects the removed drafts page.');
           if(!smoke.includes("const expected=['home','mixtapes','discover','community','profile','about'];")) throw Error('Live smoke test page list is out of date.');
+          if(!html.includes('class="primary-nav"')||!html.includes('data-page="discover"')||!html.includes('data-page="community"')||!html.includes('data-page="profile"')) throw Error('Compact primary navigation is missing or incomplete.');
           console.log('Passed: '+ids.length+' IDs; '+pages.length+' pages; '+nav.length+' navigation links; single Supabase client and current smoke checks.');
           NODE
       - name: Check JavaScript syntax
