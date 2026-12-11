@@ -3,8 +3,6 @@ on:
   workflow_run:
     workflows: ["pages build and deployment"]
     types: [completed]
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
