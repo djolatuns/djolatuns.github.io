@@ -27,7 +27,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    const coreSource=await (await page.request.get('https://djolatuns.github.io/app-core.js?smoke='+Date.now())).text();
    const experienceSource=await (await page.request.get('https://djolatuns.github.io/app-experience.js?smoke='+Date.now())).text();
    const swSource=await (await page.request.get('https://djolatuns.github.io/sw.js?smoke='+Date.now())).text();
-   if(!body.includes('DJ OLATUNS')||!await page.locator('#appStartup img').count()) throw new Error('Branded startup screen/icon is missing');
+   if(!await page.locator('#appStartup img').count()||!await page.locator('#authGate').isVisible()||!await page.locator('#loginForm').isVisible()) throw new Error('Branded app shell or member sign-in screen is missing');
     if(!await page.locator('#messagesPanel').count()||!await page.locator('#messengerSearchForm').count()||!await page.locator('#conversationList').count()||!await page.locator('#messageThread').count()) throw new Error('Private one-to-one Messenger interface is missing');
     if(body.includes('OLATUNS AI')) throw new Error('Removed AI mode is still visible');
     if(!experienceSource.includes('searchMessengerMembers')||!experienceSource.includes('postgres_changes')||!experienceSource.includes('start_direct_conversation')) throw new Error('Private chat search or realtime chat support is missing');
