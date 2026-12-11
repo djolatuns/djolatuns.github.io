@@ -8,6 +8,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   try{
    const failed=[];
    page.on('requestfailed',r=>failed.push(r.url()+': '+(r.failure()?.errorText||'request failed')));
+   page.on('pageerror',e=>failed.push('page error: '+e.message));
+   page.on('console',m=>{if(m.type()==='error')failed.push('console: '+m.text())});
    const response=await page.goto('https://djolatuns.github.io/?smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
    if(!response||response.status()!==200) throw new Error('Homepage HTTP '+(response?.status()||'unavailable'));
    await page.waitForTimeout(1200);
@@ -27,7 +29,10 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    const coreSource=await (await page.request.get('https://djolatuns.github.io/app-core.js?smoke='+Date.now())).text();
    const experienceSource=await (await page.request.get('https://djolatuns.github.io/app-experience.js?smoke='+Date.now())).text();
    const swSource=await (await page.request.get('https://djolatuns.github.io/sw.js?smoke='+Date.now())).text();
-   if(!await page.locator('#appStartup img').count()||!await page.locator('#authGate').isVisible()||!await page.locator('#loginForm').isVisible()) throw new Error('Branded app shell or member sign-in screen is missing');
+   if(!await page.locator('#appStartup img').count()||!await page.locator('#authGate').isVisible()||!await page.locator('#loginForm').isVisible()){
+    const state=await page.locator('#authGate').evaluate(el=>({display:getComputedStyle(el).display,inline:el.getAttribute('style'),body:document.body.className,startup:getComputedStyle(document.getElementById('appStartup')).display}));
+    throw new Error('Branded app shell or member sign-in screen is missing. UI='+JSON.stringify(state)+'; browser errors='+failed.slice(-8).join(' | '));
+   }
     if(!await page.locator('#messagesPanel').count()||!await page.locator('#messengerSearchForm').count()||!await page.locator('#conversationList').count()||!await page.locator('#messageThread').count()) throw new Error('Private one-to-one Messenger interface is missing');
     if(body.includes('OLATUNS AI')) throw new Error('Removed AI mode is still visible');
     if(!experienceSource.includes('searchMessengerMembers')||!experienceSource.includes('postgres_changes')||!experienceSource.includes('start_direct_conversation')) throw new Error('Private chat search or realtime chat support is missing');
@@ -54,7 +59,15 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
    const pages=await page.locator('section.page').evaluateAll(nodes=>nodes.map(n=>n.id));
    const expected=['home','mixtapes','discover','community','bookings','profile','about'];
-   for(const id of expected) if(!pages.includes(id)) throw new Error('Missing app page: '+id);
+   for(const id of expected){
+    if(!pages.includes(id)) throw new Error('Missing app page: '+id);
+    await deepLinkPage.goto('https://djolatuns.github.io/?page='+encodeURIComponent(id)+'&smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
+    await deepLinkPage.waitForTimeout(180);
+    const active=deepLinkPage.locator('section.page.active');
+    if(await active.getAttribute('id')!==id) throw new Error('App page failed to open: '+id);
+    const visibleText=(await active.innerText()).trim();
+    if(visibleText.length<35) throw new Error('App page is effectively blank: '+id);
+   }
    const panelIds=await page.locator('.experience-panel').evaluateAll(nodes=>nodes.map(n=>n.id));
    for(const id of panelIds){
     const route=id+'Page';
@@ -62,6 +75,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     await deepLinkPage.waitForTimeout(150);
     const active=await deepLinkPage.locator('section.page.active').getAttribute('id');
     if(active!==route) throw new Error('Dedicated page failed to open: '+route+' (active: '+active+')');
+    const routeText=(await deepLinkPage.locator('section.page.active').innerText()).trim();
+    if(routeText.length<15) throw new Error('Dedicated experience page is effectively blank: '+route);
    }
    await deepLinkPage.close();
    const css=await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
