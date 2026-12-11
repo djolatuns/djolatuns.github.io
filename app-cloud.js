@@ -398,7 +398,10 @@ document.getElementById('postImageFile').addEventListener('change',e=>{
 document.getElementById('postForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!cloudUser){safeMessage('postMsg','Please sign in to post.');return}
  const caption=document.getElementById('postText').value.trim();
- if(!caption&&!selectedCommunityFile){safeMessage('postMsg','Write a message or choose an image first.');return}
+ const category=document.getElementById('postCategory')?.value||'';
+ const allowedCategories=['DJing & Music','Mixes & Releases','Events & Bookings','DJ Academy'];
+ if(!allowedCategories.includes(category)){safeMessage('postMsg','Choose a music-related category before sharing.');return}
+ if(!caption&&!selectedCommunityFile){safeMessage('postMsg','Add a music-related caption or photo/video first.');return}
  const button=e.target.querySelector('button[type="submit"]');button.disabled=true;safeMessage('postMsg','Submitting your post for review…');
  try{
   let mediaPath=null;
@@ -408,7 +411,7 @@ document.getElementById('postForm').addEventListener('submit',async e=>{
    const {error:uploadError}=await cloud.storage.from('community-media').upload(mediaPath,selectedCommunityFile,{upsert:false,contentType:selectedCommunityFile.type});
    if(uploadError)throw uploadError;
   }
-  const {error}=await cloud.from('community_posts').insert({title:'',caption,media_url:mediaPath,media_type:mediaPath?(selectedCommunityFile?.type.startsWith('video/')?'video':'image'):null,created_by:cloudUser.id,moderation_status:'pending',category:'Member Community'});
+  const {error}=await cloud.from('community_posts').insert({title:'',caption,media_url:mediaPath,media_type:mediaPath?(selectedCommunityFile?.type.startsWith('video/')?'video':'image'):null,created_by:cloudUser.id,moderation_status:'pending',category});
   if(error){if(mediaPath)await cloud.storage.from('community-media').remove([mediaPath]);throw error}
   e.target.reset();selectedCommunityFile=null;document.getElementById('postPreview').innerHTML='';
   safeMessage('postMsg','Submitted. Your post will appear after approval.');trackAppActivity('community_post','community');
