@@ -282,3 +282,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .primary-nav button:focus-visible,.primary-nav a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(min-width:760px){.primary-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,850px);border:1px solid #342817;border-bottom:0;border-radius:16px 16px 0 0}}
 @media(max-width:360px){.primary-nav{padding-left:3px;padding-right:3px}.primary-nav button,.primary-nav a{font-size:8px}.primary-nav .primary-nav-icon{width:17px;height:17px;flex-basis:17px}}
+
+/* In-app DJ bookings */
+.booking-page .booking-hero{background:radial-gradient(ellipse at top right,#382715,transparent 65%),#121212}
+.booking-price-note{display:grid;gap:6px;margin:16px 0;padding:13px;border:1px solid #55401d;border-radius:13px;background:#1b160e;color:#d7bd78;font-size:13px;line-height:1.55}
+.booking-price-note strong{color:var(--gold)}
+.booking-form-card{padding:18px}
+.booking-form-card h2,.booking-contact-card h2{margin:0 0 8px;font-size:20px}
+.booking-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.booking-page .field select,.booking-page .field input[type=date],.booking-page .field input[type=time]{width:100%;min-height:44px;background:#090909;color:#fff;border:1px solid #3b352b;border-radius:10px;padding:11px;font:inherit;color-scheme:dark}
+.booking-page .field input,.booking-page .field textarea{min-height:44px}
+.booking-price-field{min-height:44px;padding:11px;border:1px solid #3b352b;border-radius:10px;background:#090909;color:#c7b783;font-size:12px;line-height:1.5}
+.booking-submit{width:100%;margin-top:8px}
+.booking-status{min-height:24px;margin-top:12px;color:var(--gold);line-height:1.5}
+.booking-contact-card a{color:var(--gold)}
+@media(max-width:520px){.booking-form-row{grid-template-columns:1fr;gap:0}.booking-form-card{padding:15px}}
