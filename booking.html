@@ -17,10 +17,10 @@ main{width:min(100% - 28px,680px);margin:0 auto;padding:22px 0 48px}.top{display
 <body>
 <main>
 <div class="top"><div class="brand"><div class="logo">DJ</div><div>DJ OLATUNS</div></div><a href="./">← Back to app</a></div>
-<section class="hero"><div class="eyebrow">Official DJ booking desk · December 2026</div><h1>Let's make<br>your event move.</h1><p>December 2026 booking enquiries are open. Tell us about your event and the experience you want. You can request a date without creating an account.</p><p class="small" style="border-left:2px solid var(--gold);padding-left:12px">Your request is not a confirmed reservation. The date is secured only after DJ Olatuns contacts you and confirms the booking directly.</p></section>
+<section class="hero"><div class="eyebrow">Official DJ booking desk · December 2026</div><h1>Let's make<br>your event move.</h1><p>December 2026 booking enquiries are open. Tell us about your event and the experience you want. You can request a date without creating an account.</p><p class="small" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px"><strong style="color:var(--gold)">Pricing is discussed directly.</strong> Send your enquiry first. DJ Olatuns will contact you to discuss your event and agree on the price with you. No payment is taken through this form.</p><p class="small" style="border-left:2px solid var(--gold);padding-left:12px">Your request is not a confirmed reservation. The date is secured only after DJ Olatuns contacts you and confirms the booking directly.</p></section>
 <form class="panel" id="bookingForm">
 <h2 style="margin:0 0 6px">Booking request</h2>
-<p class="small">Fields marked with * are required. Submitting this form does not automatically confirm a booking.</p>
+<p class="small">Fields marked with * are required. After you submit, the team will contact you to discuss pricing. Your booking is confirmed only after you both agree.</p>
 <div class="field"><label for="fullName">Full name *</label><input id="fullName" name="fullName" required minlength="2" maxlength="100" autocomplete="name" placeholder="Your full name"></div>
 <div class="row">
 <div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></div>
@@ -28,7 +28,7 @@ main{width:min(100% - 28px,680px);margin:0 auto;padding:22px 0 48px}.top{display
 </div>
 <div class="row">
 <div class="field"><label for="eventType">Event type *</label><select id="eventType" name="eventType" required><option value="">Choose event type</option><option>Wedding</option><option>Birthday party</option><option>Club / nightlife</option><option>Corporate event</option><option>School / campus event</option><option>Private party</option><option>Concert / festival</option><option>Other</option></select></div>
-<div class="field"><label for="budgetRange">Budget range</label><input id="budgetRange" name="budgetRange" maxlength="80" placeholder="e.g. ₦150,000 or negotiable"></div>
+<div class="field"><label>Pricing</label><div class="small" style="border:1px solid #3b352b;border-radius:11px;background:#090909;padding:12px">We will discuss the price with you directly after receiving your request.</div></div>
 </div>
 <div class="row">
 <div class="field"><label for="eventDate">December 2026 event date *</label><input id="eventDate" name="eventDate" type="date" min="2026-12-11" max="2026-12-31" required><div class="small">Choose a date from 11–31 December 2026.</div></div>
@@ -70,7 +70,7 @@ form.addEventListener('submit',async event=>{
  const payload={
   id:bookingId,full_name,email,phone,event_type,
   event_date,event_time:value('eventTime')||null,
-  event_location,budget_range:value('budgetRange')||null,
+  event_location,budget_range:null,
   details:value('details')||null,status:'new'
  };
  button.disabled=true;button.textContent='Sending request…';statusEl.textContent='Submitting your booking request securely…';
