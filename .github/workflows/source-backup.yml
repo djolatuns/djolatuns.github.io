@@ -1,0 +1,50 @@
+name: Olatuns Source Backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: olatuns-source-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate core app files exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in index.html styles.css app-core.js app-cloud.js app-experience.js sw.js; do
+            test -s "$file" || { echo "Missing or empty app file: $file"; exit 1; }
+          done
+
+      - name: Create dated source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          git archive --format=tar.gz --prefix=olatuns-app/ HEAD > "backup/olatuns-source-${GITHUB_SHA}.tar.gz"
+          sha256sum "backup/olatuns-source-${GITHUB_SHA}.tar.gz" > "backup/olatuns-source-${GITHUB_SHA}.sha256"
+          git log -20 --oneline > backup/recent-commits.txt
+          printf 'Commit: %s\nCreated: %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > backup/backup-info.txt
+
+      - name: Store recoverable source backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: olatuns-source-backup-${{ github.run_number }}
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error
