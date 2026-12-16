@@ -172,8 +172,13 @@ async function showApp(){
   const requested=new URLSearchParams(window.location.search).get('page');
   const destination=typeof pageNames!=='undefined'&&pageNames.includes(requested)?requested:'home';
   try{
-   const profileReady=await loadCloudProfile();
-   if(!profileReady)throw new Error('Your profile could not be loaded. Your sign-in is valid; please retry profile loading.');
+   // Never leave the entire app hidden forever if the profile service stalls.
+   // The signed-in shell remains usable while the profile request finishes in the background.
+   const profileReady=await Promise.race([
+    loadCloudProfile(),
+    new Promise(resolve=>setTimeout(()=>resolve(false),12000))
+   ]);
+   if(!profileReady)throw new Error('Your profile is taking too long to load. The app has been opened; refresh your profile when your connection is stable.');
    // Optional content must never prevent a member from entering the app.
    const results=await Promise.allSettled([loadCommunity(),loadOlatunsMixtapes()]);
    results.forEach((result,index)=>{
