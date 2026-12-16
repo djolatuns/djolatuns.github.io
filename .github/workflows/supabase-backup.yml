@@ -1,0 +1,66 @@
+name: Encrypted Supabase database export
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-backup
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check required secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Add SUPABASE_DB_URL in repository Actions secrets."; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_KEY" || { echo "::error::Add BACKUP_ENCRYPTION_KEY in repository Actions secrets."; exit 1; }
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Export database schema, data and roles
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          printf 'Project: djolatuns.github.io\nCreated UTC: %s\nCommit: %s\n' "$(date -u +%FT%TZ)" "$GITHUB_SHA" > backup/README.txt
+          test -s backup/schema.sql
+          test -s backup/data.sql
+          tar -czf supabase-export.tar.gz backup
+
+      - name: Encrypt export before upload
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -salt \
+            -in supabase-export.tar.gz \
+            -out "supabase-export-${GITHUB_RUN_ID}.tar.gz.enc" \
+            -pass env:BACKUP_ENCRYPTION_KEY
+          sha256sum "supabase-export-${GITHUB_RUN_ID}.tar.gz.enc" > "supabase-export-${GITHUB_RUN_ID}.sha256"
+          rm -f supabase-export.tar.gz
+          rm -rf backup
+
+      - name: Store encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-encrypted-export-${{ github.run_id }}
+          path: |
+            supabase-export-${{ github.run_id }}.tar.gz.enc
+            supabase-export-${{ github.run_id }}.sha256
+          retention-days: 90
+          if-no-files-found: error
