@@ -202,40 +202,47 @@ async function showApp(){
 }
 cloud.auth.onAuthStateChange((event,session)=>{
  setTimeout(()=>{
- const previousId=cloudUser?.id||null;
- cloudUser=session?.user||null;
- if(cloudUser){
-  if(previousId!==cloudUser.id||event==='SIGNED_IN'||event==='INITIAL_SESSION')showApp();
-  if(event==='PASSWORD_RECOVERY'){
-   document.getElementById('loginForm').style.display='none';
-   document.getElementById('signupForm').style.display='none';
-   document.getElementById('recoveryForm').style.display='block';
-   document.getElementById('authTitle').textContent='Reset password.';
-   authMsg('Choose a new password.');
-   document.body.classList.add('locked');
-   document.getElementById('authGate').style.display='flex';
+  const previousId=cloudUser?.id||null;
+  cloudUser=session?.user||null;
+  if(cloudUser){
+   if(previousId!==cloudUser.id||event==='SIGNED_IN'||event==='INITIAL_SESSION')showApp();
+   if(event==='PASSWORD_RECOVERY'){
+    document.getElementById('loginForm').style.display='none';
+    document.getElementById('signupForm').style.display='none';
+    document.getElementById('recoveryForm').style.display='block';
+    document.getElementById('authTitle').textContent='Reset password.';
+    authMsg('Choose a new password.');
+    document.body.classList.add('locked');
+    document.getElementById('authGate').style.display='flex';
+   }
+   return;
   }
- }else{
+
+  // Make the correct public screen visible before any profile cleanup runs.
   finishStartup();
-  cloudPosts=[];cloudLikeIds=new Set();isOlatunsAdmin=false;window.olatunsAdmin=false;
-  selectedCommunityFile=null;profileFileSelected=null;coverSelected=null;
-  resetCloudProfile();
-  const adminSection=document.getElementById('adminToolsSection');if(adminSection)adminSection.style.display='none';
-  document.getElementById('announcementForm').style.display='none';
-  document.getElementById('moderationSection').style.display='none';
   const requestedPage=new URLSearchParams(window.location.search).get('page');
+  const authGate=document.getElementById('authGate');
   if(requestedPage==='bookings'){
    document.body.classList.remove('locked');
    document.body.classList.add('public-booking');
-   document.getElementById('authGate').style.display='none';
+   if(authGate)authGate.style.display='none';
    if(typeof go==='function')go('bookings',false);
   }else{
    document.body.classList.remove('public-booking');
    document.body.classList.add('locked');
-   document.getElementById('authGate').style.display='flex';
+   if(authGate)authGate.style.display='flex';
    showLogin();
   }
- }
+
+  // Cleanup is secondary: an error here must never hide the sign-in screen.
+  try{
+   cloudPosts=[];cloudLikeIds=new Set();isOlatunsAdmin=false;window.olatunsAdmin=false;
+   selectedCommunityFile=null;profileFileSelected=null;coverSelected=null;
+   resetCloudProfile();
+   const adminSection=document.getElementById('adminToolsSection');if(adminSection)adminSection.style.display='none';
+   const announcementForm=document.getElementById('announcementForm');if(announcementForm)announcementForm.style.display='none';
+   const moderationSection=document.getElementById('moderationSection');if(moderationSection)moderationSection.style.display='none';
+  }catch(error){console.error('Signed-out profile cleanup failed; sign-in screen remains available:',error)}
  },0);
 });
 async function removeCoverPhoto(){if(!cloudUser){document.getElementById('profileMsg').textContent='Please sign in first.';return}if(!user.cover&&!coverSelected){document.getElementById('profileMsg').textContent='There is no cover photo to remove.';return}if(coverSelected){coverSelected=null;document.getElementById('coverFile').value='';document.getElementById('coverPreview').innerHTML='';document.getElementById('profileMsg').textContent='Selected cover cleared. Save profile to keep this change.';return}const msg=document.getElementById('profileMsg');msg.textContent='Removing cover photo…';const {error}=await cloud.from('profiles').update({cover_photo_path:null,updated_at:new Date().toISOString()}).eq('id',cloudUser.id);if(error){msg.textContent='Could not remove cover: '+error.message;return}user.cover='';coverSelected=null;document.getElementById('coverFile').value='';document.getElementById('coverPreview').innerHTML='';await loadCloudProfile();msg.textContent='Cover photo removed from your profile.'}
